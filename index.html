@@ -11,218 +11,349 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Plus Jakarta Sans', sans-serif; }
-    .apple-card {
-      background: #ffffff;
-      border: 1px solid rgba(226, 232, 240, 0.9);
-      box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.06);
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #F8FAFC;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.08) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(99, 102, 241, 0.08) 0px, transparent 50%),
+        radial-gradient(at 50% 100%, rgba(16, 185, 129, 0.06) 0px, transparent 50%);
     }
-    .google-ring {
-      background: linear-gradient(135deg, #4285F4, #EA4335, #FBBC05, #34A853);
-      padding: 2.5px;
+    .stripe-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(226, 232, 240, 0.95);
+      box-shadow:
+        0 4px 6px -1px rgba(15, 23, 42, 0.03),
+        0 20px 40px -15px rgba(15, 23, 42, 0.08);
+    }
+    .acrylic-3d-wrap {
+      perspective: 1100px;
+    }
+    .acrylic-stand {
+      transform-style: preserve-3d;
+      transition: transform 0.25s ease-out, box-shadow 0.25s ease-out;
+      background: linear-gradient(145deg, rgba(255,255,255,0.96), rgba(241,245,249,0.9));
+      box-shadow:
+        0 30px 60px -15px rgba(15, 23, 42, 0.18),
+        0 0 0 1px rgba(255, 255, 255, 0.9) inset,
+        -6px 8px 0px #CBD5E1,
+        -7px 9px 0px #94A3B8;
+    }
+    .acrylic-base {
+      background: linear-gradient(90deg, #1E293B, #0F172A, #1E293B);
+      box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.45);
+    }
+    .google-accent-bar {
+      background: linear-gradient(90deg, #4285F4 0%, #EA4335 33%, #FBBC05 66%, #34A853 100%);
     }
   </style>
 </head>
-<body class="bg-[#FBFBFD] text-slate-900 antialiased selection:bg-blue-600 selection:text-white">
+<body class="text-slate-900 antialiased selection:bg-blue-600 selection:text-white min-h-screen">
 
-  <!-- GLOBAL LOADING OVERLAY -->
-  <div id="global-loader" class="fixed inset-0 z-50 bg-white/80 backdrop-blur-sm flex flex-col items-center justify-center gap-3">
+  <!-- LOADING OVERLAY -->
+  <div id="global-loader" class="fixed inset-0 z-50 bg-white/85 backdrop-blur-md flex flex-col items-center justify-center gap-3">
     <div class="w-10 h-10 rounded-full border-4 border-slate-200 border-t-blue-600 animate-spin"></div>
-    <p class="text-xs font-semibold text-slate-600">Menghubungkan sistem ReviewBoost.id...</p>
+    <p class="text-xs font-bold tracking-wide text-slate-600">Memuat ReviewBoost.id...</p>
   </div>
 
   <!-- MAINTENANCE BANNER -->
-  <div id="maintenance-banner" class="hidden bg-amber-500 text-slate-950 text-xs font-bold text-center py-2 px-4">
+  <div id="maintenance-banner" class="hidden bg-amber-400 text-slate-950 text-xs font-extrabold text-center py-2.5 px-4">
     Sistem sedang dalam pemeliharaan terjadwal. Aktivasi unit baru sementara dinonaktifkan.
   </div>
 
-  <!-- MINIMALIST HEADER (HANYA TAMPIL DI LANDING & PORTAL) -->
-  <header id="main-header" class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/70">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-      <a href="?" class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-xl google-ring flex items-center justify-center">
-          <div class="w-full h-full bg-white rounded-[9px] flex items-center justify-center font-extrabold text-blue-600 text-sm">R</div>
+  <!-- NAVBAR -->
+  <header id="main-header" class="sticky top-0 z-30 bg-white/80 backdrop-blur-xl border-b border-slate-200/70">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <a href="?" class="flex items-center gap-3 group">
+        <div class="w-9 h-9 rounded-xl bg-slate-900 flex items-center justify-center shadow-md group-hover:scale-105 transition">
+          <span class="font-extrabold text-white text-base">R</span>
         </div>
-        <span id="ui-brand-name" class="font-extrabold text-slate-900 tracking-tight text-base">ReviewBoost.id</span>
+        <div>
+          <span id="ui-brand-name" class="font-extrabold text-slate-900 tracking-tight text-base block leading-none">ReviewBoost.id</span>
+          <span class="text-[11px] font-medium text-slate-500">Smart NFC & QR Review</span>
+        </div>
       </a>
 
-      <div class="flex items-center gap-2 sm:gap-3">
-        <a href="?page=portal" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
-          Portal Pemilik Usaha
+      <div class="flex items-center gap-2.5">
+        <a href="?page=portal" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
+          Portal Owner
         </a>
         <a id="ui-nav-lynk" href="https://lynk.id/rzlhmdproject" target="_blank" rel="noopener noreferrer"
-           class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-sm">
-          Order Stand di Lynk.id ↗
+           class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-md shadow-blue-600/20 transition flex items-center gap-1.5">
+          <span>Beli di Lynk.id</span>
+          <span>↗</span>
         </a>
       </div>
     </div>
   </header>
 
   <!-- ===================================================================== -->
-  <!-- VIEW 1: LANDING PAGE & AKTIVASI MANDIRI STAND QR                      -->
+  <!-- VIEW 1: LANDING PAGE & FORM AKTIVASI STAND QR                         -->
   <!-- ===================================================================== -->
   <main id="view-landing" class="hidden">
-    <!-- Hero Minimalis -->
-    <section class="pt-12 pb-10 sm:pt-16 sm:pb-14 px-4 sm:px-6">
-      <div class="max-w-4xl mx-auto text-center space-y-5">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-100 text-blue-700 text-xs font-bold">
-          Smart NFC + QR Google Review System
-        </div>
-        <h1 id="ui-hero-title" class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.15]">
-          Tingkatkan Rating Google Maps Usaha Anda Secara Otomatis.
-        </h1>
-        <p id="ui-hero-subtitle" class="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed">
-          Stand Akrilik NFC + QR Pintar dengan filter ulasan otomatis dan bantuan AI. Pelanggan puas (4–5★) diarahkan ke Google Maps, keluhan (1–3★) masuk privat ke WhatsApp Anda.
-        </p>
+    <!-- Hero Section Split: Copywriting + Simulasi Stand Akrilik 3D -->
+    <section class="pt-12 pb-16 sm:pt-20 sm:pb-24 px-4 sm:px-6 overflow-hidden">
+      <div class="max-w-6xl mx-auto grid lg:grid-cols-12 gap-12 items-center">
+        <!-- Kiri: Value Proposition -->
+        <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 shadow-sm text-xs font-bold text-slate-700">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            Terintegrasi Gemini AI & Checkout Resmi Lynk.id
+          </div>
 
-        <div class="pt-2 flex flex-wrap items-center justify-center gap-3">
-          <a href="#form-aktivasi" class="px-6 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-lg shadow-blue-600/20 transition">
-            Aktivasi Stand QR Anda Sekarang
-          </a>
-          <a id="ui-hero-lynk" href="https://lynk.id/rzlhmdproject" target="_blank" rel="noopener noreferrer"
-             class="px-6 py-3.5 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-xs sm:text-sm font-bold transition">
-            Belum Punya Stand? Beli di Lynk.id ↗
-          </a>
+          <h1 id="ui-hero-title" class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.12]">
+            Tingkatkan Rating Google Maps Usaha Anda Secara Otomatis.
+          </h1>
+
+          <p id="ui-hero-subtitle" class="text-sm sm:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto lg:mx-0">
+            Stand Akrilik NFC + QR Pintar yang menyaring pengalaman pelanggan secara real-time. Pelanggan puas (4–5★) dibantu menulis ulasan SEO ke Google Maps, sedangkan keluhan (1–3★) masuk privat ke WhatsApp Anda.
+          </p>
+
+          <div class="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-3.5">
+            <a href="#form-aktivasi" class="px-6 py-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-xl shadow-slate-900/15 transition">
+              Aktivasi Stand QR Anda Sekarang ↓
+            </a>
+            <a id="ui-hero-lynk" href="https://lynk.id/rzlhmdproject" target="_blank" rel="noopener noreferrer"
+               class="px-6 py-4 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-xs sm:text-sm font-bold shadow-sm transition">
+              Pesan Stand Fisik di Lynk.id ↗
+            </a>
+          </div>
+
+          <!-- Highlight Metrics -->
+          <div class="grid grid-cols-3 gap-4 pt-6 border-t border-slate-200/80 max-w-lg mx-auto lg:mx-0">
+            <div>
+              <p class="text-lg sm:text-xl font-extrabold text-slate-900">1-Tap NFC</p>
+              <p class="text-xs text-slate-500">Tanpa install aplikasi</p>
+            </div>
+            <div>
+              <p class="text-lg sm:text-xl font-extrabold text-blue-600">AI SEO Draft</p>
+              <p class="text-xs text-slate-500">Auto-copy ulasan natural</p>
+            </div>
+            <div>
+              <p class="text-lg sm:text-xl font-extrabold text-emerald-600">WA Shield</p>
+              <p class="text-xs text-slate-500">Redam rating bintang 1</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kanan: Interactive 3D Acrylic Stand Preview -->
+        <div class="lg:col-span-5 flex flex-col items-center justify-center acrylic-3d-wrap">
+          <div id="hero-3d-card" class="acrylic-stand w-72 sm:w-80 rounded-[28px] overflow-hidden border border-slate-200/90">
+            <div class="google-accent-bar h-2 w-full"></div>
+            <div class="p-6 text-center space-y-5">
+              <div class="flex items-center justify-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-blue-600 text-white font-extrabold text-xs flex items-center justify-center">G</span>
+                <span class="text-xs font-extrabold tracking-widest text-slate-800 uppercase">Google Review</span>
+              </div>
+
+              <div class="space-y-1">
+                <div class="flex justify-center gap-1 text-amber-400 text-2xl drop-shadow-sm">
+                  <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+                </div>
+                <p class="text-[11px] font-semibold text-slate-500">Tap ponsel atau Scan QR untuk memberi ulasan</p>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div class="rounded-2xl bg-blue-50/90 border border-blue-200/80 p-3.5 flex flex-col items-center justify-center gap-2">
+                  <div class="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-extrabold text-xs shadow-md shadow-blue-600/30">
+                    NFC
+                  </div>
+                  <span class="text-[10px] font-extrabold text-blue-950 tracking-wide">TAP HERE</span>
+                </div>
+                <div class="rounded-2xl bg-white border border-slate-200 p-3 flex flex-col items-center justify-center gap-1.5 shadow-inner">
+                  <div id="hero-preview-qr"></div>
+                  <span class="text-[10px] font-extrabold text-slate-700 tracking-wide">SCAN QR</span>
+                </div>
+              </div>
+
+              <div class="pt-2 border-t border-slate-200/70 flex items-center justify-between text-[10px] font-mono text-slate-400">
+                <span>SMART STAND</span>
+                <span class="font-bold text-slate-700">RB-2026-XXX</span>
+              </div>
+            </div>
+          </div>
+          <!-- Dudukan Kayu / Akrilik Hitam -->
+          <div class="acrylic-base w-60 sm:w-64 h-4 rounded-b-2xl -mt-1"></div>
+          <p class="text-[11px] text-slate-400 mt-3 font-medium">Arahkan kursor ke stand untuk melihat efek dimensi 3D</p>
         </div>
       </div>
     </section>
 
-    <!-- 3 Langkah Ringkas -->
-    <section class="pb-12 px-4 sm:px-6">
-      <div class="max-w-4xl mx-auto grid sm:grid-cols-3 gap-4">
-        <div class="apple-card rounded-2xl p-5 space-y-1.5">
-          <span class="text-xs font-extrabold text-blue-600">LANGKAH 01</span>
-          <h3 class="font-bold text-slate-900 text-sm">Pesan Stand di Lynk.id</h3>
-          <p class="text-xs text-slate-500 leading-relaxed">Pilih paket stand akrilik di etalase Lynk.id kami dan simpan Nomor Order/Invoice transaksi Anda.</p>
+    <!-- Alur 3 Langkah -->
+    <section class="pb-14 px-4 sm:px-6">
+      <div class="max-w-6xl mx-auto grid md:grid-cols-3 gap-5">
+        <div class="stripe-card rounded-3xl p-6 space-y-2.5">
+          <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 font-extrabold text-xs flex items-center justify-center">01</div>
+          <h3 class="font-extrabold text-slate-900 text-base">Order Paket di Lynk.id</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">Pilih jumlah stand akrilik di etalase Lynk.id. Pembayaran instan via QRIS, E-Wallet, maupun Transfer Bank.</p>
         </div>
-        <div class="apple-card rounded-2xl p-5 space-y-1.5">
-          <span class="text-xs font-extrabold text-blue-600">LANGKAH 02</span>
-          <h3 class="font-bold text-slate-900 text-sm">Aktivasi Kode Seri QR</h3>
-          <p class="text-xs text-slate-500 leading-relaxed">Scan QR pada stand yang diterima atau isi form di bawah menggunakan Nomor Order Lynk.id.</p>
+        <div class="stripe-card rounded-3xl p-6 space-y-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 font-extrabold text-xs flex items-center justify-center">02</div>
+          <h3 class="font-extrabold text-slate-900 text-base">Aktivasi Mandiri 30 Detik</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">Scan QR pada stand fisik yang Anda terima, masukkan Nomor Order Lynk.id serta link Google Maps usaha Anda.</p>
         </div>
-        <div class="apple-card rounded-2xl p-5 space-y-1.5">
-          <span class="text-xs font-extrabold text-blue-600">LANGKAH 03</span>
-          <h3 class="font-bold text-slate-900 text-sm">Siap Panen Bintang 5</h3>
-          <p class="text-xs text-slate-500 leading-relaxed">Letakkan di meja kasir. Pelanggan cukup tap NFC atau scan QR untuk memberi ulasan.</p>
+        <div class="stripe-card rounded-3xl p-6 space-y-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 font-extrabold text-xs flex items-center justify-center">03</div>
+          <h3 class="font-extrabold text-slate-900 text-base">Panen Ulasan Bintang 5</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">Stand siap diletakkan di kasir. Sistem AI otomatis merangkai ulasan kaya kata kunci SEO lokal untuk pelanggan.</p>
         </div>
       </div>
     </section>
 
-    <!-- Form Aktivasi Mandiri Stand QR -->
-    <section id="form-aktivasi" class="pb-20 px-4 sm:px-6">
-      <div class="max-w-2xl mx-auto apple-card rounded-3xl p-6 sm:p-9">
-        <div class="border-b border-slate-100 pb-5 mb-6">
-          <span class="text-xs font-bold text-blue-600 uppercase tracking-wider">Aktivasi Mandiri</span>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Hubungkan Stand QR ke Usaha Anda</h2>
-          <p class="text-xs text-slate-500 mt-1">Satu Nomor Order Lynk.id dapat digunakan untuk mengaktifkan beberapa stand sekaligus untuk email usaha yang sama.</p>
-        </div>
-
-        <form onsubmit="handleActivateUnit(event)" class="space-y-4">
-          <div class="grid sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1.5">Kode Seri Stand QR *</label>
-              <input type="text" id="act-serial" required placeholder="Contoh: RB-2026-001"
-                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono uppercase focus:outline-none focus:border-blue-600" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1.5">Nomor Order / Invoice Lynk.id *</label>
-              <input type="text" id="act-order" required placeholder="Contoh: LYNK-84920"
-                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono uppercase focus:outline-none focus:border-blue-600" />
-            </div>
-          </div>
-
-          <div class="grid sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Usaha / Outlet *</label>
-              <input type="text" id="act-biz-name" required placeholder="Contoh: Kopi Senja Cirebon"
-                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1.5">Kategori Bisnis *</label>
-              <select id="act-category" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-blue-600">
-                <option value="Kafe & Restoran">Kafe & Restoran</option>
-                <option value="Klinik & Kesehatan">Klinik & Kesehatan</option>
-                <option value="Salon, Barbershop & Spa">Salon, Barbershop & Spa</option>
-                <option value="Bengkel & Otomotif">Bengkel & Otomotif</option>
-                <option value="Hotel & Penginapan">Hotel & Penginapan</option>
-                <option value="Toko Retail & Jasa">Toko Retail & Jasa</option>
-              </select>
-            </div>
-          </div>
-
+    <!-- Form Aktivasi Mandiri (Sudah Dirombak: Jelas, Terstruktur, Fleksibel) -->
+    <section id="form-aktivasi" class="pb-24 px-4 sm:px-6">
+      <div class="max-w-3xl mx-auto stripe-card rounded-[32px] p-6 sm:p-10">
+        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200/80 pb-6 mb-7">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">Link Google Maps Review Usaha Anda *</label>
-            <input type="url" id="act-gmaps" required placeholder="https://g.page/r/... atau https://maps.google.com/..."
-                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600" />
+            <span class="px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-[11px] font-extrabold uppercase tracking-wider">Portal Aktivasi Stand</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2 tracking-tight">Daftarkan & Aktifkan Stand QR</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Lengkapi 3 bagian singkat di bawah ini untuk menghubungkan stand fisik ke Google Maps toko Anda.</p>
           </div>
-
-          <div class="grid sm:grid-cols-3 gap-4">
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1.5">No. WhatsApp Owner *</label>
-              <input type="tel" id="act-wa" required placeholder="6281234567890"
-                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1.5">Email Pemilik Usaha *</label>
-              <input type="email" id="act-email" required placeholder="owner@toko.id"
-                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1.5">Buat PIN Portal (4-6 Digit) *</label>
-              <input type="password" id="act-pin" required minlength="4" maxlength="6" pattern="[0-9]*" inputmode="numeric" placeholder="123456"
-                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:border-blue-600" />
-            </div>
-          </div>
-
-          <div>
-            <div class="flex items-center justify-between mb-1.5">
-              <label class="block text-xs font-bold text-slate-700">Kata Kunci SEO Lokal (Untuk Draf Ulasan AI)</label>
-              <button type="button" id="btn-gen-seo" onclick="handleGenerateSeo()"
-                      class="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1">
-                <span>✨ Rekomendasi AI</span>
-              </button>
-            </div>
-            <input type="text" id="act-seo" placeholder="pelayanan ramah, tempat bersih dan nyaman, rekomendasi terbaik"
-                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600" />
-          </div>
-
-          <button type="submit" id="btn-activate-submit"
-                  class="w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-lg shadow-blue-600/20 transition mt-2">
-            Verifikasi Order & Aktifkan Stand QR
+          <button type="button" onclick="fillSampleActivation()"
+                  class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+            Isi Contoh Simulasi
           </button>
+        </div>
+
+        <form onsubmit="handleActivateUnit(event)" class="space-y-7">
+          <!-- Step 1: Identitas Unit & Bukti Order -->
+          <div class="space-y-4">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center">1</span>
+              <h3 class="font-extrabold text-slate-900 text-sm">Verifikasi Unit Fisik & Transaksi Lynk.id</h3>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4 pl-0 sm:pl-8">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Kode Seri Stand QR *</label>
+                <input type="text" id="act-serial" list="available-serials-list" required placeholder="Ketik atau pilih RB-2026-001"
+                       class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
+                <datalist id="available-serials-list"></datalist>
+                <p id="available-hint" class="text-[11px] text-slate-400 mt-1">Tercetak di bagian bawah stand akrilik Anda.</p>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Nomor Order / Invoice Lynk.id *</label>
+                <input type="text" id="act-order" required placeholder="Contoh: #849201 atau INV-2026-01"
+                       class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
+                <p class="text-[11px] text-slate-400 mt-1">Bisa dipakai berulang untuk aktivasi multi-unit dengan email sama.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2: Profil Usaha & Google Maps -->
+          <div class="space-y-4 pt-2 border-t border-slate-100">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center">2</span>
+              <h3 class="font-extrabold text-slate-900 text-sm">Profil Usaha & Tujuan Ulasan</h3>
+            </div>
+
+            <div class="space-y-4 pl-0 sm:pl-8">
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Usaha / Outlet *</label>
+                  <input type="text" id="act-biz-name" required placeholder="Contoh: Kopi Senja Majasem"
+                         class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1.5">Kategori Bisnis *</label>
+                  <select id="act-category" class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                    <option value="Kafe & Restoran">Kafe & Restoran</option>
+                    <option value="Klinik & Kesehatan">Klinik & Kesehatan</option>
+                    <option value="Salon, Barbershop & Spa">Salon, Barbershop & Spa</option>
+                    <option value="Bengkel & Otomotif">Bengkel & Otomotif</option>
+                    <option value="Hotel & Penginapan">Hotel & Penginapan</option>
+                    <option value="Toko Retail & Jasa">Toko Retail & Jasa</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Link Google Maps Usaha Anda *</label>
+                <input type="url" id="act-gmaps" required placeholder="https://maps.google.com/... atau https://g.page/..."
+                       class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
+                <p class="text-[11px] text-slate-400 mt-1">Buka profil bisnis Anda di Google Maps ➔ klik Bagikan (Share) ➔ Salin Link.</p>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="block text-xs font-bold text-slate-700">Kata Kunci SEO Ulasan (Untuk AI Review Writer)</label>
+                  <button type="button" id="btn-gen-seo" onclick="handleGenerateSeo()"
+                          class="px-3 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-extrabold flex items-center gap-1 transition">
+                    <span>✨ Buat Kata Kunci dengan AI</span>
+                  </button>
+                </div>
+                <input type="text" id="act-seo" placeholder="Klik tombol AI di kanan atas untuk otomatis mengisi kata kunci..."
+                       class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 3: Akun Pemilik & Perisai Komplain -->
+          <div class="space-y-4 pt-2 border-t border-slate-100">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center">3</span>
+              <h3 class="font-extrabold text-slate-900 text-sm">Akses Portal Pemilik & Perisai WhatsApp</h3>
+            </div>
+
+            <div class="grid sm:grid-cols-3 gap-4 pl-0 sm:pl-8">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">WhatsApp Owner *</label>
+                <input type="tel" id="act-wa" required placeholder="081234567890"
+                       class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Email Login Portal *</label>
+                <input type="email" id="act-email" required placeholder="owner@toko.id"
+                       class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Buat PIN (4-6 Angka) *</label>
+                <input type="password" id="act-pin" required minlength="4" maxlength="6" pattern="[0-9]*" inputmode="numeric" placeholder="123456"
+                       class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <button type="submit" id="btn-activate-submit"
+                    class="w-full py-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow-xl shadow-blue-600/25 transition">
+              Aktifkan Stand QR Sekarang →
+            </button>
+          </div>
         </form>
       </div>
     </section>
   </main>
 
   <!-- ===================================================================== -->
-  <!-- VIEW 2: HALAMAN SCAN QR PELANGGAN (MOBILE-FIRST TANPA HEADER RAMAI)   -->
+  <!-- VIEW 2: HALAMAN SCAN QR PELANGGAN (?unit=RB-2026-xxx)                 -->
   <!-- ===================================================================== -->
-  <main id="view-scan" class="hidden min-h-screen flex items-center justify-center p-4 bg-[#FBFBFD]">
+  <main id="view-scan" class="hidden min-h-screen flex items-center justify-center p-4">
     <div class="w-full max-w-md">
-      <!-- Unit Nonaktif / Suspended -->
-      <div id="scan-suspended" class="hidden apple-card rounded-3xl p-7 text-center space-y-4">
+      <!-- Suspended State -->
+      <div id="scan-suspended" class="hidden stripe-card rounded-3xl p-8 text-center space-y-4">
         <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 mx-auto flex items-center justify-center font-extrabold text-xl">!</div>
         <h2 class="text-lg font-extrabold text-slate-900">Unit QR Nonaktif</h2>
-        <p class="text-xs text-slate-500 leading-relaxed">Kode seri <strong id="scan-susp-serial" class="font-mono text-slate-800"></strong> sedang ditangguhkan. Silakan hubungi administrator.</p>
+        <p class="text-xs text-slate-500 leading-relaxed">Kode seri <strong id="scan-susp-serial" class="font-mono text-slate-800"></strong> sedang ditangguhkan atau tidak ditemukan.</p>
       </div>
 
-      <!-- Unit Aktif: Layar Rating Pelanggan -->
-      <div id="scan-active" class="hidden apple-card rounded-3xl overflow-hidden">
-        <div class="p-6 text-center border-b border-slate-100 bg-white">
-          <div class="w-11 h-11 rounded-2xl google-ring mx-auto mb-3 flex items-center justify-center">
-            <div class="w-full h-full bg-white rounded-[13px] flex items-center justify-center font-extrabold text-blue-600 text-base">G</div>
-          </div>
+      <!-- Active Customer Rating Screen -->
+      <div id="scan-active" class="hidden stripe-card rounded-[32px] overflow-hidden">
+        <div class="google-accent-bar h-2 w-full"></div>
+        <div class="p-7 text-center border-b border-slate-100 bg-white">
+          <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 mx-auto mb-3 flex items-center justify-center font-extrabold text-lg">G</div>
           <h1 id="scan-biz-name" class="text-xl font-extrabold text-slate-900 tracking-tight">Nama Usaha</h1>
-          <p id="scan-biz-cat" class="text-xs text-slate-500 mt-0.5">Kategori Usaha</p>
+          <p id="scan-biz-cat" class="text-xs font-medium text-slate-500 mt-0.5">Kategori Usaha</p>
         </div>
 
-        <div class="p-6 space-y-6 bg-white">
+        <div class="p-7 space-y-6 bg-white">
           <div class="text-center">
-            <p class="text-sm font-bold text-slate-800">Bagaimana pengalaman Anda hari ini?</p>
-            <p class="text-xs text-slate-400 mt-0.5">Ketuk bintang untuk memberikan penilaian</p>
+            <p class="text-sm font-extrabold text-slate-800">Bagaimana pengalaman Anda hari ini?</p>
+            <p class="text-xs text-slate-400 mt-1">Ketuk bintang untuk memberikan penilaian</p>
 
-            <div class="flex justify-center gap-2.5 mt-4">
+            <div class="flex justify-center gap-3 mt-4">
               <button type="button" onclick="onSelectStar(1)" class="star-item text-4xl text-slate-200 hover:scale-110 transition">★</button>
               <button type="button" onclick="onSelectStar(2)" class="star-item text-4xl text-slate-200 hover:scale-110 transition">★</button>
               <button type="button" onclick="onSelectStar(3)" class="star-item text-4xl text-slate-200 hover:scale-110 transition">★</button>
@@ -231,21 +362,21 @@
             </div>
           </div>
 
-          <!-- Jalur 4-5 Bintang: Auto-Copy AI Review + Redirect Google Maps -->
-          <div id="scan-positive-box" class="hidden space-y-4 pt-3 border-t border-slate-100">
-            <div class="p-3.5 rounded-2xl bg-blue-50/80 border border-blue-100 text-xs text-blue-900 space-y-1">
+          <!-- 4-5 Stars: AI Review Writer + Auto-Copy -->
+          <div id="scan-positive-box" class="hidden space-y-4 pt-4 border-t border-slate-100">
+            <div class="p-3.5 rounded-2xl bg-blue-50 border border-blue-100 text-xs text-blue-900 space-y-1">
               <p class="font-bold" id="ai-copy-status">✨ Menyusun draf ulasan & menyalin otomatis...</p>
-              <p class="text-[11px] text-blue-700">Anda tinggal menekan <strong>Tempel (Paste)</strong> di halaman Google Maps.</p>
+              <p class="text-[11px] text-blue-700">Cukup tekan <strong>Tempel (Paste)</strong> saat halaman Google Maps terbuka.</p>
             </div>
 
             <div>
-              <div class="flex items-center justify-between mb-1">
+              <div class="flex items-center justify-between mb-1.5">
                 <span class="text-[11px] font-bold text-slate-500">Draf Ulasan Tersalin:</span>
-                <button type="button" onclick="generateAndCopyReview()" class="text-[11px] font-bold text-blue-600 hover:underline">
+                <button type="button" onclick="generateAndCopyReview(false)" class="text-[11px] font-extrabold text-blue-600 hover:underline">
                   Buat Variasi Lain
                 </button>
               </div>
-              <textarea id="scan-review-draft" rows="3" class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-800 focus:outline-none focus:border-blue-600"></textarea>
+              <textarea id="scan-review-draft" rows="3" class="w-full p-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-xs text-slate-800 focus:outline-none focus:border-blue-600"></textarea>
             </div>
 
             <button type="button" onclick="openGoogleMapsNow()" class="w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-lg shadow-blue-600/20 transition">
@@ -253,19 +384,19 @@
             </button>
           </div>
 
-          <!-- Jalur 1-3 Bintang: Perisai Komplain Privat ke WhatsApp Owner -->
-          <div id="scan-negative-box" class="hidden space-y-4 pt-3 border-t border-slate-100">
-            <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200/80 text-xs text-amber-900">
-              <strong>Mohon maaf atas pengalaman kurang menyenangkan.</strong> Sampaikan masukan Anda secara langsung kepada manajemen kami agar segera diperbaiki.
+          <!-- 1-3 Stars: Private Complaint Shield to WhatsApp Owner -->
+          <div id="scan-negative-box" class="hidden space-y-4 pt-4 border-t border-slate-100">
+            <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+              <strong>Mohon maaf atas ketidaknyamanan Anda.</strong> Sampaikan masukan langsung kepada pemilik usaha agar segera kami perbaiki.
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1.5">Pesan / Keluhan Anda *</label>
-              <textarea id="scan-complaint-msg" rows="3" placeholder="Tuliskan hal yang perlu kami perbaiki..." class="w-full p-3 rounded-xl border border-slate-300 text-xs text-slate-800 focus:outline-none focus:border-amber-500"></textarea>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Pesan / Masukan Anda *</label>
+              <textarea id="scan-complaint-msg" rows="3" placeholder="Tuliskan masukan Anda secara singkat..." class="w-full p-3.5 rounded-2xl border border-slate-300 text-xs text-slate-800 focus:outline-none focus:border-amber-500"></textarea>
             </div>
 
             <button type="button" id="btn-send-complaint" onclick="submitComplaintToOwner()" class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
-              Kirim Masukan ke WhatsApp Owner ↗
+              Kirim ke WhatsApp Pemilik Usaha ↗
             </button>
           </div>
         </div>
@@ -274,34 +405,34 @@
   </main>
 
   <!-- ===================================================================== -->
-  <!-- VIEW 3: PORTAL PEMILIK USAHA (LOGIN EMAIL + PIN)                      -->
+  <!-- VIEW 3: PORTAL PEMILIK USAHA (?page=portal)                           -->
   <!-- ===================================================================== -->
   <main id="view-portal" class="hidden py-10 px-4 sm:px-6">
-    <div class="max-w-4xl mx-auto">
-      <!-- Login Form -->
-      <div id="portal-login-card" class="max-w-md mx-auto apple-card rounded-3xl p-7 space-y-5">
+    <div class="max-w-5xl mx-auto">
+      <!-- Login Card -->
+      <div id="portal-login-card" class="max-w-md mx-auto stripe-card rounded-3xl p-8 space-y-5">
         <div>
-          <span class="text-xs font-bold text-blue-600 uppercase tracking-wider">Owner Access</span>
-          <h2 class="text-xl font-extrabold text-slate-900 mt-1">Portal Pemilik Usaha</h2>
-          <p class="text-xs text-slate-500 mt-1">Kelola link Google Maps, nomor WhatsApp komplain, dan balas masukan pelanggan dengan AI.</p>
+          <span class="text-xs font-extrabold text-blue-600 uppercase tracking-wider">Owner Portal</span>
+          <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Masuk ke Dashboard Usaha</h2>
+          <p class="text-xs text-slate-500 mt-1">Ubah link Google Maps, nomor WhatsApp, dan kelola balasan masukan pelanggan.</p>
         </div>
 
         <form onsubmit="handleOwnerLogin(event)" class="space-y-4">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Email Terdaftar</label>
-            <input type="email" id="own-login-email" required placeholder="owner@toko.id" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600" />
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Email Terdaftar</label>
+            <input type="email" id="own-login-email" required placeholder="owner@toko.id" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">PIN Keamanan (4-6 Digit)</label>
-            <input type="password" id="own-login-pin" required inputmode="numeric" placeholder="••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:border-blue-600" />
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">PIN Keamanan</label>
+            <input type="password" id="own-login-pin" required inputmode="numeric" placeholder="••••••" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:border-blue-600" />
           </div>
-          <button type="submit" id="btn-own-login" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition">
-            Masuk ke Dashboard
+          <button type="submit" id="btn-own-login" class="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition">
+            Masuk
           </button>
         </form>
 
         <div class="pt-3 border-t border-slate-100 text-center">
-          <button type="button" onclick="requestPinResetViaWa()" class="text-xs font-semibold text-slate-500 hover:text-blue-600 transition">
+          <button type="button" onclick="requestPinResetViaWa()" class="text-xs font-bold text-slate-500 hover:text-blue-600 transition">
             Lupa PIN? Minta Reset via WhatsApp Admin ↗
           </button>
         </div>
@@ -309,7 +440,7 @@
 
       <!-- Authenticated Owner Dashboard -->
       <div id="portal-dashboard-card" class="hidden space-y-6">
-        <div class="apple-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="stripe-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 id="own-dash-biz" class="text-xl font-extrabold text-slate-900">Nama Usaha</h2>
             <p class="text-xs text-slate-500 mt-0.5">Order Lynk.id: <strong id="own-dash-order" class="font-mono text-slate-800"></strong> • Email: <span id="own-dash-email"></span></p>
@@ -320,39 +451,37 @@
         </div>
 
         <div class="grid md:grid-cols-12 gap-6">
-          <!-- Pengaturan Data Toko & Daftar Unit QR -->
           <div class="md:col-span-5 space-y-6">
-            <div class="apple-card rounded-2xl p-5 space-y-3">
-              <h3 class="font-extrabold text-slate-900 text-sm">Unit Stand QR Aktif Anda</h3>
+            <div class="stripe-card rounded-2xl p-5 space-y-3">
+              <h3 class="font-extrabold text-slate-900 text-sm">Unit Stand QR Anda</h3>
               <div id="own-unit-list" class="space-y-2"></div>
             </div>
 
-            <form onsubmit="handleUpdateTenantProfile(event)" class="apple-card rounded-2xl p-5 space-y-3.5">
-              <h3 class="font-extrabold text-slate-900 text-sm">Edit Informasi Usaha</h3>
+            <form onsubmit="handleUpdateTenantProfile(event)" class="stripe-card rounded-2xl p-5 space-y-3.5">
+              <h3 class="font-extrabold text-slate-900 text-sm">Pengaturan Toko</h3>
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Nama Usaha</label>
-                <input type="text" id="own-edit-name" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+                <input type="text" id="own-edit-name" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs" />
               </div>
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Link Google Maps Review</label>
-                <input type="url" id="own-edit-gmaps" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+                <input type="url" id="own-edit-gmaps" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs" />
               </div>
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">No. WhatsApp Penerima Komplain</label>
-                <input type="tel" id="own-edit-wa" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+                <input type="tel" id="own-edit-wa" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs" />
               </div>
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Kata Kunci SEO Ulasan</label>
-                <textarea id="own-edit-seo" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
+                <textarea id="own-edit-seo" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs"></textarea>
               </div>
-              <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
+              <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
                 Simpan Perubahan
               </button>
             </form>
           </div>
 
-          <!-- Kotak Masuk Keluhan & AI Complaint Reply -->
-          <div class="md:col-span-7 apple-card rounded-2xl p-5 space-y-4">
+          <div class="md:col-span-7 stripe-card rounded-2xl p-5 space-y-4">
             <div class="flex items-center justify-between">
               <h3 class="font-extrabold text-slate-900 text-sm">Kotak Masuk Masukan Pelanggan (1–3★)</h3>
               <span id="own-fb-badge" class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">0</span>
@@ -365,47 +494,44 @@
   </main>
 
   <!-- ===================================================================== -->
-  <!-- VIEW 4: SUPER ADMIN CONSOLE (/admin ATAU ?page=admin - TERKUNCI 2FA)  -->
+  <!-- VIEW 4: SUPER ADMIN CONSOLE (?page=admin)                             -->
   <!-- ===================================================================== -->
   <main id="view-admin" class="hidden py-10 px-4 sm:px-6">
     <div class="max-w-6xl mx-auto">
-      <!-- Login Admin -->
-      <div id="admin-auth-card" class="max-w-md mx-auto apple-card rounded-3xl p-7 space-y-5">
+      <div id="admin-auth-card" class="max-w-md mx-auto stripe-card rounded-3xl p-8 space-y-5">
         <div>
-          <span class="px-2.5 py-1 rounded bg-slate-900 text-white text-[11px] font-bold">SUPER ADMIN CONSOLE</span>
+          <span class="px-2.5 py-1 rounded bg-slate-900 text-white text-[11px] font-bold">SUPER ADMIN</span>
           <h2 class="text-xl font-extrabold text-slate-900 mt-2">Autentikasi Administrator</h2>
           <p class="text-xs text-slate-500 mt-1">Akses khusus pengelola sistem ReviewBoost.id.</p>
         </div>
 
         <form onsubmit="handleAdminAuth(event)" class="space-y-4">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Admin ID / Email</label>
-            <input type="text" id="adm-input-pass" required placeholder="admin@reviewboost.id" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            <label class="block text-xs font-bold text-slate-700 mb-1">Admin Email</label>
+            <input type="text" id="adm-input-pass" required placeholder="admin@reviewboost.id" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Security PIN (2FA)</label>
-            <input type="password" id="adm-input-pin" required inputmode="numeric" placeholder="••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono tracking-widest" />
+            <input type="password" id="adm-input-pin" required inputmode="numeric" placeholder="••••••" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-mono tracking-widest" />
           </div>
-          <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
+          <button type="submit" class="w-full py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
             Buka Konsol Admin
           </button>
         </form>
       </div>
 
-      <!-- Authenticated Super Admin Dashboard -->
       <div id="admin-panel-card" class="hidden space-y-6">
-        <div class="apple-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="stripe-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
           <div>
             <span class="text-xs font-bold text-emerald-600">● Super Admin Authenticated</span>
-            <h2 class="text-xl font-extrabold text-slate-900">Kontrol Global, Inventory QR & Manajemen Klien</h2>
+            <h2 class="text-xl font-extrabold text-slate-900">Pusat Kontrol Inventory QR, Klien & Pengaturan Global</h2>
           </div>
           <button onclick="logoutAdmin()" class="px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-100 text-xs font-bold text-slate-700">
             Kunci & Keluar
           </button>
         </div>
 
-        <!-- Pengaturan Global Website (Adjustable) -->
-        <form onsubmit="handleSaveAppSettings(event)" class="apple-card rounded-2xl p-6 space-y-4">
+        <form onsubmit="handleSaveAppSettings(event)" class="stripe-card rounded-2xl p-6 space-y-4">
           <div class="flex items-center justify-between border-b border-slate-100 pb-3">
             <h3 class="font-extrabold text-slate-900 text-base">Pengaturan Website & Tautan Lynk.id</h3>
             <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
@@ -417,27 +543,27 @@
           <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Nama Brand</label>
-              <input type="text" id="set-brand" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              <input type="text" id="set-brand" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs" />
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">URL Etalase Lynk.id</label>
-              <input type="url" id="set-lynk" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono" />
+              <input type="url" id="set-lynk" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp Admin (Untuk Reset PIN)</label>
-              <input type="tel" id="set-admin-wa" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp Admin (Reset PIN)</label>
+              <input type="tel" id="set-admin-wa" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs" />
             </div>
             <div class="sm:col-span-2">
               <label class="block text-xs font-bold text-slate-700 mb-1">Headline Utama Landing Page</label>
-              <input type="text" id="set-hero-title" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              <input type="text" id="set-hero-title" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Ubah PIN Super Admin</label>
-              <input type="text" id="set-admin-pin" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono" />
+              <label class="block text-xs font-bold text-slate-700 mb-1">PIN Super Admin</label>
+              <input type="text" id="set-admin-pin" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono" />
             </div>
             <div class="sm:col-span-3">
               <label class="block text-xs font-bold text-slate-700 mb-1">Sub-headline Landing Page</label>
-              <input type="text" id="set-hero-sub" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              <input type="text" id="set-hero-sub" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs" />
             </div>
           </div>
 
@@ -448,14 +574,13 @@
           </div>
         </form>
 
-        <!-- Inventory QR & Cetak Aset PNG -->
-        <div class="apple-card rounded-2xl p-6 space-y-4">
+        <div class="stripe-card rounded-2xl p-6 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 class="font-extrabold text-slate-900 text-base">Inventory Stand QR Fisik</h3>
-              <p class="text-xs text-slate-500">Unduh file PNG 1200×1200 px siap cetak UV (otomatis menampilkan Nama Usaha jika unit sudah ACTIVE).</p>
+              <p class="text-xs text-slate-500">Unduh file PNG 1200×1200 px siap cetak UV (otomatis mencantumkan Nama Usaha jika unit sudah ACTIVE).</p>
             </div>
-            <button type="button" onclick="handleBatchCreateQr(5)" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
+            <button type="button" onclick="handleBatchCreateQr(5)" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
               + Generate 5 Unit QR Baru
             </button>
           </div>
@@ -477,8 +602,7 @@
           </div>
         </div>
 
-        <!-- Manajemen Akun Pemilik Usaha & Reset PIN -->
-        <div class="apple-card rounded-2xl p-6 space-y-4">
+        <div class="stripe-card rounded-2xl p-6 space-y-4">
           <h3 class="font-extrabold text-slate-900 text-base">Daftar Klien Terdaftar & Reset PIN Owner</h3>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
@@ -499,22 +623,18 @@
     </div>
   </main>
 
-  <!-- Hidden Canvas untuk Generate PNG Akrilik 1200x1200px -->
   <canvas id="acrylic-canvas" width="1200" height="1200" class="hidden"></canvas>
-
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-xl"></div>
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-2xl"></div>
 
   <script>
     // =========================================================================
-    // KONFIGURASI SUPABASE (WAJIB DIISI DARI PROJECT SETTINGS -> API SUPABASE)
+    // KONFIGURASI SUPABASE (GANTI 2 NILAI INI DENGAN PROJECT MILIK ANDA)
     // =========================================================================
-    const SUPABASE_URL = 'https://axbbksynrqfsurdpeglr.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_I9jjAg9BVRNWN-1l1fP0yQ_IbdjcshF';
+    const SUPABASE_URL = 'TEMPEL_SUPABASE_URL_ANDA_DISINI';
+    const SUPABASE_ANON_KEY = 'TEMPEL_SUPABASE_ANON_KEY_ANDA_DISINI';
 
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    // State Global
     let appSettings = {
       brand_name: 'ReviewBoost.id',
       hero_title: 'Tingkatkan Rating Google Maps Usaha Anda Secara Otomatis.',
@@ -536,16 +656,29 @@
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(window._t);
-      window._t = setTimeout(() => el.classList.add('hidden'), 3500);
+      window._t = setTimeout(() => el.classList.add('hidden'), 3800);
     }
 
     function toggleLoader(show) {
       document.getElementById('global-loader').classList.toggle('hidden', !show);
     }
 
-    // =========================================================================
-    // HELPER PEMANGGILAN SERVERLESS GEMINI AI (/api/gemini)
-    // =========================================================================
+    // Efek 3D Interaktif pada Mockup Stand Akrilik di Hero
+    function init3DAcrylicTilt() {
+      const card = document.getElementById('hero-3d-card');
+      if (!card) return;
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        card.style.transform = `rotateY(${x * 16}deg) rotateX(${-y * 16}deg)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'rotateY(0deg) rotateX(0deg)';
+      });
+    }
+
+    // Helper Pemanggilan Gemini AI (/api/gemini) dengan Fallback Cerdas
     async function callGeminiAI(payload) {
       const res = await fetch('/api/gemini', {
         method: 'POST',
@@ -553,26 +686,42 @@
         body: JSON.stringify(payload)
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Gagal memproses AI');
+      if (!res.ok) throw new Error(data.error || 'Gagal terhubung ke server AI');
       return data.text;
     }
 
+    function getLocalSeoFallback(biz, cat) {
+      const presets = {
+        'Kafe & Restoran': `rasa enak di ${biz}, tempat nyaman dan estetik, pelayanan ramah, menu variatif, harga bersahabat`,
+        'Klinik & Kesehatan': `dokter ${biz} sangat ramah, klinik bersih dan higienis, pelayanan cepat, penjelasan detail, lokasi strategis`,
+        'Salon, Barbershop & Spa': `hasil rapi di ${biz}, kapster profesional, tempat bersih dan wangi, pelayanan memuaskan`,
+        'Bengkel & Otomotif': `mekanik ${biz} jujur dan teliti, pengerjaan cepat, harga transparan, ruang tunggu nyaman`,
+        'Hotel & Penginapan': `kamar bersih di ${biz}, staf ramah dan membantu, lokasi strategis, fasilitas lengkap`,
+        'Toko Retail & Jasa': `produk lengkap di ${biz}, kualitas terjamin, pelayanan ramah dan cepat, harga terjangkau`
+      };
+      return presets[cat] || `pelayanan ramah di ${biz}, tempat bersih, sangat direkomendasikan`;
+    }
+
     // =========================================================================
-    // INISIALISASI & ROUTING BERBASIS URL
+    // BOOTSTRAP & ROUTING
     // =========================================================================
     window.addEventListener('DOMContentLoaded', async () => {
+      init3DAcrylicTilt();
+      const qrBox = document.getElementById('hero-preview-qr');
+      if (qrBox && window.QRCode) {
+        new QRCode(qrBox, { text: window.location.origin, width: 68, height: 68, correctLevel: QRCode.CorrectLevel.M });
+      }
+
       try {
         if (SUPABASE_URL.includes('TEMPEL_SUPABASE')) {
           toggleLoader(false);
-          notify('Konfigurasi Supabase URL & Anon Key belum diisi pada kode index.html.');
           document.getElementById('view-landing').classList.remove('hidden');
+          notify('Perhatian: SUPABASE_URL & SUPABASE_ANON_KEY belum diisi pada kode.');
           return;
         }
 
-        // Ambil pengaturan global dari Supabase
         const { data: settingsData } = await db.from('app_settings').select('*').eq('id', 1).single();
         if (settingsData) appSettings = settingsData;
-
         applyGlobalSettingsToUI();
 
         const params = new URLSearchParams(window.location.search);
@@ -587,11 +736,10 @@
         } else if (page === 'portal' || pathname.endsWith('/portal')) {
           initPortalRoute();
         } else {
-          initLandingRoute(params.get('claim'));
+          await initLandingRoute(params.get('claim'));
         }
       } catch (err) {
         console.error(err);
-        notify('Gagal memuat data server: ' + err.message);
         document.getElementById('view-landing').classList.remove('hidden');
       } finally {
         toggleLoader(false);
@@ -613,13 +761,40 @@
     // =========================================================================
     // ROUTE 1: LANDING & AKTIVASI STAND QR
     // =========================================================================
-    function initLandingRoute(prefillSerial) {
+    async function initLandingRoute(prefillSerial) {
       document.getElementById('view-landing').classList.remove('hidden');
+
+      // Muat daftar unit AVAILABLE ke datalist agar pengguna mudah memilih/mengecek kode seri
+      const { data: availUnits } = await db
+        .from('qr_units')
+        .select('serial')
+        .in('status', ['AVAILABLE', 'SOLD'])
+        .order('serial', { ascending: true });
+
+      const listEl = document.getElementById('available-serials-list');
+      if (availUnits && availUnits.length > 0) {
+        listEl.innerHTML = availUnits.map(u => `<option value="${u.serial}">`).join('');
+        document.getElementById('available-hint').textContent = `Tersedia ${availUnits.length} unit siap aktivasi (contoh: ${availUnits[0].serial}).`;
+      }
+
       if (prefillSerial) {
         document.getElementById('act-serial').value = prefillSerial.toUpperCase();
         document.getElementById('form-aktivasi').scrollIntoView({ behavior: 'smooth' });
-        notify(`Stand ${prefillSerial.toUpperCase()} siap diaktifkan. Lengkapi data di bawah.`);
+        notify(`Stand ${prefillSerial.toUpperCase()} siap diaktifkan.`);
       }
+    }
+
+    function fillSampleActivation() {
+      const firstOption = document.querySelector('#available-serials-list option');
+      document.getElementById('act-serial').value = firstOption ? firstOption.value : 'RB-2026-001';
+      document.getElementById('act-order').value = 'LYNK-' + Math.floor(100000 + Math.random() * 900000);
+      document.getElementById('act-biz-name').value = 'Kopi Senja Nusantara';
+      document.getElementById('act-category').value = 'Kafe & Restoran';
+      document.getElementById('act-gmaps').value = 'https://www.google.com/maps/search/?api=1&query=Kopi+Senja+Nusantara';
+      document.getElementById('act-wa').value = '081234567890';
+      document.getElementById('act-email').value = 'owner@kopisenja.id';
+      document.getElementById('act-pin').value = '123456';
+      handleGenerateSeo();
     }
 
     async function handleGenerateSeo() {
@@ -627,6 +802,7 @@
       const cat = document.getElementById('act-category').value;
       if (!biz) {
         notify('Isi Nama Usaha terlebih dahulu agar AI dapat menyusun kata kunci SEO.');
+        document.getElementById('act-biz-name').focus();
         return;
       }
 
@@ -641,35 +817,44 @@
           category: cat
         });
         document.getElementById('act-seo').value = keywords;
-        notify('Rekomendasi kata kunci SEO berhasil dibuat!');
+        notify('Kata kunci SEO berhasil dibuat oleh Gemini AI!');
       } catch (err) {
-        notify(err.message);
+        // Fallback otomatis jika server AI belum ter-redeploy atau kuota limit
+        document.getElementById('act-seo').value = getLocalSeoFallback(biz, cat);
+        notify('Kata kunci SEO disiapkan (Mode Offline — cek Vercel Redeploy untuk Gemini AI).');
       } finally {
-        btn.textContent = '✨ Rekomendasi AI';
+        btn.textContent = '✨ Buat Kata Kunci dengan AI';
         btn.disabled = false;
       }
+    }
+
+    function normalizeIndoPhone(raw) {
+      let clean = raw.replace(/[^0-9]/g, '');
+      if (clean.startsWith('0')) clean = '62' + clean.slice(1);
+      return clean;
     }
 
     async function handleActivateUnit(e) {
       e.preventDefault();
       if (appSettings.maintenance_mode) {
-        notify('Sistem sedang dalam mode maintenance. Aktivasi sementara ditutup.');
+        notify('Sistem sedang dalam mode maintenance.');
         return;
       }
 
       const serial = document.getElementById('act-serial').value.trim().toUpperCase();
-      const orderRef = document.getElementById('act-order').value.trim().toUpperCase();
+      // Bersihkan karakter # di depan invoice jika pembeli menyalin "#123456" dari Lynk.id
+      const orderRef = document.getElementById('act-order').value.trim().replace(/^#/, '').toUpperCase();
       const businessName = document.getElementById('act-biz-name').value.trim();
       const category = document.getElementById('act-category').value;
       const gmapsUrl = document.getElementById('act-gmaps').value.trim();
-      const whatsapp = document.getElementById('act-wa').value.trim();
+      const whatsapp = normalizeIndoPhone(document.getElementById('act-wa').value.trim());
       const email = document.getElementById('act-email').value.trim().toLowerCase();
       const ownerPin = document.getElementById('act-pin').value.trim();
-      const seoKeywords = document.getElementById('act-seo').value.trim() || `pelayanan ramah di ${businessName}`;
+      const seoKeywords = document.getElementById('act-seo').value.trim() || getLocalSeoFallback(businessName, category);
 
-      // Validasi format Order ID Lynk.id (minimal 5 karakter alfanumerik)
-      if (!/^[A-Z0-9-]{5,30}$/.test(orderRef)) {
-        notify('Format Nomor Order/Invoice Lynk.id tidak valid (minimal 5 karakter huruf/angka).');
+      // Validasi fleksibel: menerima huruf, angka, -, /, _, . (minimal 4 karakter)
+      if (!/^[A-Z0-9\-_/.]{4,40}$/.test(orderRef)) {
+        notify('Nomor Order/Invoice Lynk.id minimal 4 karakter (huruf, angka, atau tanda hubung).');
         return;
       }
 
@@ -678,19 +863,19 @@
       btn.disabled = true;
 
       try {
-        // 1. Cek ketersediaan Kode Seri QR
+        // 1. Cek Unit QR
         const { data: unit, error: unitErr } = await db.from('qr_units').select('*').eq('serial', serial).single();
         if (unitErr || !unit) {
-          throw new Error(`Kode seri ${serial} tidak terdaftar di sistem.`);
+          throw new Error(`Kode seri "${serial}" tidak ditemukan. Pastikan kode sesuai yang tertera di stand.`);
         }
         if (unit.status === 'ACTIVE') {
-          throw new Error(`Stand ${serial} sudah aktif terdaftar! Gunakan Portal Pemilik Usaha untuk mengedit.`);
+          throw new Error(`Stand ${serial} sudah aktif terdaftar! Masuk ke Portal Owner untuk mengubah data.`);
         }
         if (unit.status === 'SUSPENDED') {
           throw new Error(`Stand ${serial} sedang ditangguhkan oleh admin.`);
         }
 
-        // 2. Validasi Multi-Unit Order Lynk.id (Boleh dipakai multi-unit jika email toko sama)
+        // 2. Validasi Multi-Unit Order Lynk.id (Diizinkan untuk multi-stand jika email sama)
         const { data: existingOrderTenants } = await db
           .from('tenants')
           .select('*')
@@ -699,11 +884,11 @@
         if (existingOrderTenants && existingOrderTenants.length > 0) {
           const sameOwner = existingOrderTenants.find(t => t.email === email);
           if (!sameOwner) {
-            throw new Error(`Nomor Order ${orderRef} sudah diklaim oleh akun usaha lain.`);
+            throw new Error(`Nomor Order "${orderRef}" sudah terdaftar atas nama email usaha lain.`);
           }
         }
 
-        // 3. Buat atau ambil profil Tenant berdasarkan email
+        // 3. Buat atau ambil profil Tenant
         let { data: tenant } = await db.from('tenants').select('*').eq('email', email).single();
 
         if (!tenant) {
@@ -722,11 +907,11 @@
             .select()
             .single();
 
-          if (insErr) throw new Error('Gagal menyimpan data usaha: ' + insErr.message);
+          if (insErr) throw new Error('Gagal menyimpan profil usaha: ' + insErr.message);
           tenant = newTenant;
         }
 
-        // 4. Update status QR Unit menjadi ACTIVE
+        // 4. Aktifkan Unit QR
         const { error: updErr } = await db
           .from('qr_units')
           .update({
@@ -737,16 +922,16 @@
           })
           .eq('serial', serial);
 
-        if (updErr) throw new Error('Gagal mengaktifkan unit QR: ' + updErr.message);
+        if (updErr) throw new Error('Gagal mengaktifkan stand: ' + updErr.message);
 
         notify(`Berhasil! Stand ${serial} kini aktif untuk ${businessName}.`);
         setTimeout(() => {
           window.location.href = `?unit=${serial}`;
-        }, 900);
+        }, 800);
       } catch (err) {
         notify(err.message);
       } finally {
-        btn.textContent = 'Verifikasi Order & Aktifkan Stand QR';
+        btn.textContent = 'Aktifkan Stand QR Sekarang →';
         btn.disabled = false;
       }
     }
@@ -755,7 +940,6 @@
     // ROUTE 2: HALAMAN SCAN QR PELANGGAN (?unit=RB-2026-xxx)
     // =========================================================================
     async function initScanRoute(serial) {
-      // Sembunyikan header utama agar tampilan scan 100% bersih fokus ke pelanggan
       document.getElementById('main-header').classList.add('hidden');
       document.getElementById('view-scan').classList.remove('hidden');
 
@@ -767,7 +951,6 @@
         return;
       }
 
-      // Jika unit masih kosong (AVAILABLE / SOLD) -> Arahkan otomatis ke Form Aktivasi
       if (unit.status === 'AVAILABLE' || unit.status === 'SOLD') {
         window.location.replace(`?claim=${serial}`);
         return;
@@ -779,7 +962,6 @@
         return;
       }
 
-      // Status ACTIVE -> Ambil profil usaha
       const { data: tenant } = await db.from('tenants').select('*').eq('id', unit.tenant_id).single();
       if (!tenant) {
         document.getElementById('scan-suspended').classList.remove('hidden');
@@ -821,38 +1003,31 @@
       const textarea = document.getElementById('scan-review-draft');
       statusEl.textContent = '✨ AI sedang merangkai draf ulasan & menyalin...';
 
+      let draft = '';
       try {
-        const draft = await callGeminiAI({
+        draft = await callGeminiAI({
           task: 'review_writer',
           businessName: activeScanTenant.business_name,
           category: activeScanTenant.category,
           seoKeywords: activeScanTenant.seo_keywords,
           rating: window._selectedStar || 5
         });
+      } catch {
+        draft = `Pengalaman yang sangat menyenangkan di ${activeScanTenant.business_name}. ${activeScanTenant.seo_keywords}. Pasti akan kembali lagi ke sini!`;
+      }
 
-        textarea.value = draft;
-        try {
-          await navigator.clipboard.writeText(draft);
-          statusEl.textContent = '✓ Ulasan berhasil disalin! Mengarahkan ke Google Maps...';
-        } catch {
-          statusEl.textContent = '✓ Draf siap! Salin teks di bawah lalu buka Google Maps.';
-        }
+      textarea.value = draft;
+      try {
+        await navigator.clipboard.writeText(draft);
+        statusEl.textContent = '✓ Ulasan disalin otomatis! Membuka Google Maps...';
+      } catch {
+        statusEl.textContent = '✓ Draf siap! Salin teks di bawah lalu buka Google Maps.';
+      }
 
-        if (autoRedirect) {
-          redirectTimer = setTimeout(() => {
-            window.location.href = activeScanTenant.gmaps_url;
-          }, 1800);
-        }
-      } catch (err) {
-        const fallback = `Pengalaman yang sangat memuaskan di ${activeScanTenant.business_name}. ${activeScanTenant.seo_keywords}. Sangat direkomendasikan!`;
-        textarea.value = fallback;
-        navigator.clipboard?.writeText(fallback);
-        statusEl.textContent = '✓ Draf ulasan disalin! Mengarahkan ke Google Maps...';
-        if (autoRedirect) {
-          redirectTimer = setTimeout(() => {
-            window.location.href = activeScanTenant.gmaps_url;
-          }, 1800);
-        }
+      if (autoRedirect) {
+        redirectTimer = setTimeout(() => {
+          window.location.href = activeScanTenant.gmaps_url;
+        }, 1800);
       }
     }
 
@@ -866,7 +1041,7 @@
     async function submitComplaintToOwner() {
       const msg = document.getElementById('scan-complaint-msg').value.trim();
       if (!msg) {
-        notify('Mohon tuliskan masukan atau keluhan Anda terlebih dahulu.');
+        notify('Mohon tuliskan masukan Anda terlebih dahulu.');
         return;
       }
 
@@ -875,7 +1050,6 @@
       btn.disabled = true;
 
       try {
-        // 1. Buat draf balasan AI di latar belakang untuk membantu owner di portal
         let aiReply = '';
         try {
           aiReply = await callGeminiAI({
@@ -888,7 +1062,6 @@
           aiReply = `Halo Kak, terima kasih atas masukan Anda untuk ${activeScanTenant.business_name}. Kami mohon maaf atas ketidaknyamanannya dan segera menindaklanjuti hal ini.`;
         }
 
-        // 2. Simpan ke tabel feedbacks Supabase
         await db.from('feedbacks').insert({
           tenant_id: activeScanTenant.id,
           serial: activeScanUnit.serial,
@@ -897,13 +1070,12 @@
           ai_draft_reply: aiReply
         });
 
-        // 3. Arahkan langsung ke WhatsApp Owner dengan format pesan otomatis
         const waText = `Halo Manajemen *${activeScanTenant.business_name}*, saya ingin menyampaikan masukan terkait kunjungan hari ini (Penilaian: ${window._selectedStar}/5):\n\n"${msg}"`;
-        const cleanWa = activeScanTenant.whatsapp.replace(/[^0-9]/g, '');
+        const cleanWa = normalizeIndoPhone(activeScanTenant.whatsapp);
         window.location.href = `https://wa.me/${cleanWa}?text=${encodeURIComponent(waText)}`;
       } catch (err) {
         notify('Gagal mengirim masukan: ' + err.message);
-        btn.textContent = 'Kirim Masukan ke WhatsApp Owner ↗';
+        btn.textContent = 'Kirim ke WhatsApp Pemilik Usaha ↗';
         btn.disabled = false;
       }
     }
@@ -932,23 +1104,21 @@
           .eq('owner_pin', pin)
           .single();
 
-        if (error || !tenant) {
-          throw new Error('Email atau PIN tidak cocok.');
-        }
+        if (error || !tenant) throw new Error('Email atau PIN tidak cocok.');
 
         currentOwner = tenant;
         await renderOwnerDashboard();
       } catch (err) {
         notify(err.message);
       } finally {
-        btn.textContent = 'Masuk ke Dashboard';
+        btn.textContent = 'Masuk';
         btn.disabled = false;
       }
     }
 
     function requestPinResetViaWa() {
       const email = document.getElementById('own-login-email').value.trim() || '[Isi Email Usaha Anda]';
-      const cleanAdminWa = appSettings.admin_whatsapp.replace(/[^0-9]/g, '');
+      const cleanAdminWa = normalizeIndoPhone(appSettings.admin_whatsapp);
       const text = `Halo Admin ${appSettings.brand_name}, saya lupa PIN akses Portal Pemilik Usaha.\n\nEmail Terdaftar: ${email}\nMohon bantuannya untuk reset PIN saya. Terima kasih.`;
       window.open(`https://wa.me/${cleanAdminWa}?text=${encodeURIComponent(text)}`, '_blank');
     }
@@ -972,16 +1142,14 @@
       document.getElementById('own-edit-wa').value = currentOwner.whatsapp;
       document.getElementById('own-edit-seo').value = currentOwner.seo_keywords;
 
-      // Ambil Unit QR milik Tenant ini saja (Isolasi Data)
       const { data: units } = await db.from('qr_units').select('*').eq('tenant_id', currentOwner.id);
       document.getElementById('own-unit-list').innerHTML = (units || []).map(u => `
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
           <span class="font-mono font-bold text-xs text-slate-900">${u.serial}</span>
-          <a href="?unit=${u.serial}" target="_blank" class="text-[11px] font-bold text-blue-600 hover:underline">Lihat Halaman Scan ↗</a>
+          <a href="?unit=${u.serial}" target="_blank" class="text-[11px] font-bold text-blue-600 hover:underline">Buka Halaman Scan ↗</a>
         </div>
       `).join('') || '<p class="text-xs text-slate-400">Belum ada unit.</p>';
 
-      // Ambil Feedbacks milik Tenant ini saja
       const { data: feedbacks } = await db
         .from('feedbacks')
         .select('*')
@@ -1024,7 +1192,7 @@
       const updates = {
         business_name: document.getElementById('own-edit-name').value.trim(),
         gmaps_url: document.getElementById('own-edit-gmaps').value.trim(),
-        whatsapp: document.getElementById('own-edit-wa').value.trim(),
+        whatsapp: normalizeIndoPhone(document.getElementById('own-edit-wa').value.trim()),
         seo_keywords: document.getElementById('own-edit-seo').value.trim()
       };
 
@@ -1046,7 +1214,7 @@
     }
 
     // =========================================================================
-    // ROUTE 4: SUPER ADMIN CONSOLE (?page=admin - TERKUNCI 2FA)
+    // ROUTE 4: SUPER ADMIN CONSOLE (?page=admin)
     // =========================================================================
     function initAdminRoute() {
       document.getElementById('view-admin').classList.remove('hidden');
@@ -1087,7 +1255,6 @@
       const tenantMap = {};
       (tenants || []).forEach(t => { tenantMap[t.id] = t; });
 
-      // Render Tabel QR Units
       document.getElementById('adm-qr-tbody').innerHTML = (units || []).map(u => {
         const owner = tenantMap[u.tenant_id];
         const bizLabel = owner ? owner.business_name : 'GOOGLE REVIEW';
@@ -1116,7 +1283,6 @@
         `;
       }).join('');
 
-      // Render Tabel Tenants & Reset PIN
       document.getElementById('adm-tenants-tbody').innerHTML = (tenants || []).map(t => `
         <tr>
           <td class="py-3 px-3 font-bold text-slate-900">${t.business_name}</td>
@@ -1138,7 +1304,7 @@
       const updated = {
         brand_name: document.getElementById('set-brand').value.trim(),
         lynk_store_url: document.getElementById('set-lynk').value.trim(),
-        admin_whatsapp: document.getElementById('set-admin-wa').value.trim(),
+        admin_whatsapp: normalizeIndoPhone(document.getElementById('set-admin-wa').value.trim()),
         hero_title: document.getElementById('set-hero-title').value.trim(),
         hero_subtitle: document.getElementById('set-hero-sub').value.trim(),
         admin_pin: document.getElementById('set-admin-pin').value.trim(),
@@ -1153,7 +1319,7 @@
 
       appSettings = data;
       applyGlobalSettingsToUI();
-      notify('Pengaturan global berhasil disimpan ke database!');
+      notify('Pengaturan global berhasil disimpan!');
     }
 
     async function handleBatchCreateQr(count) {
@@ -1211,7 +1377,6 @@
       ctx.fillStyle = '#FFFFFF';
       ctx.fillRect(0, 0, 1200, 1200);
 
-      // Bingkai 4-Warna Google
       const grad = ctx.createLinearGradient(0, 0, 1200, 1200);
       grad.addColorStop(0, '#4285F4');
       grad.addColorStop(0.35, '#EA4335');
@@ -1221,13 +1386,11 @@
       ctx.lineWidth = 28;
       ctx.strokeRect(40, 40, 1120, 1120);
 
-      // Judul Dinamis (GOOGLE REVIEW jika kosong, atau Nama Usaha jika sudah aktif)
       ctx.fillStyle = '#0F172A';
       ctx.font = 'bold 52px sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(displayBusinessName.toUpperCase(), 600, 165);
 
-      // 5 Bintang Emas
       ctx.fillStyle = '#F59E0B';
       ctx.font = 'bold 74px sans-serif';
       ctx.fillText('★  ★  ★  ★  ★', 600, 270);
@@ -1236,7 +1399,6 @@
       ctx.font = '600 30px sans-serif';
       ctx.fillText('Tap NFC atau Scan QR Code untuk Memberikan Ulasan', 600, 340);
 
-      // Kotak Kiri: NFC TAP
       ctx.strokeStyle = '#93C5FD';
       ctx.lineWidth = 6;
       ctx.strokeRect(120, 415, 430, 520);
@@ -1256,7 +1418,6 @@
       ctx.font = 'bold 34px sans-serif';
       ctx.fillText('TAP PHONE HERE', 335, 805);
 
-      // Kotak Kanan: QR Code Dinamis
       ctx.strokeStyle = '#CBD5E1';
       ctx.lineWidth = 6;
       ctx.strokeRect(650, 415, 430, 520);
@@ -1274,7 +1435,6 @@
         ctx.font = 'bold 32px sans-serif';
         ctx.fillText('SCAN QR CODE', 865, 870);
 
-        // Footer Nomor Seri
         ctx.fillStyle = '#64748B';
         ctx.font = 'bold 26px monospace';
         ctx.fillText(`SERIAL: ${serial} • ${appSettings.brand_name.toUpperCase()}`, 600, 1070);
