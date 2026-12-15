@@ -1,1442 +1,1407 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ReviewBoost.id — Smart Google Review NFC & QR</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230B57D0'/%3E%3Cpath d='M32 14l5.2 11.4 12.5 1.5-9.2 8.6 2.4 12.4L32 41.8l-10.9 6.1 2.4-12.4-9.2-8.6 12.5-1.5z' fill='%23FBBC05'/%3E%3C/svg%3E" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = { darkMode: 'class' };
-  </script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
-  <style>
-    body {
-      font-family: "Google Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-    .g-card {
-      border-radius: 24px;
-    }
-    .g-acrylic-quad {
-      background: conic-gradient(
-        from 0deg at 50% 50%,
-        #EA4335 0deg 90deg,
-        #FBBC05 90deg 180deg,
-        #34A853 180deg 270deg,
-        #4285F4 270deg 360deg
-      );
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ReviewBoost.id — Sistem Ulasan Google & NFC Stand UMKM</title>
+<meta name="description" content="Aplikasi manajemen ulasan Google Maps berbasis NFC & QR untuk UMKM. Tingkatkan rating Google dan kelola masukan pelanggan secara privat.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E⭐%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root {
+  --bg: #F8FAFC;
+  --card: #FFFFFF;
+  --ink: #1F1F1F;
+  --sub: #5F6368;
+  --line: #DADCE0;
+  --pri: #0B57D0;
+  --priT: #FFFFFF;
+  --soft: #D3E3FD;
+  --ok: #146C2E;
+  --okBg: #E6F4EA;
+  --warn: #9A5700;
+  --warnBg: #FEF3D6;
+  --bad: #B3261E;
+  --badBg: #FCE8E6;
+  --star: #FBBC04;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111418;
+    --card: #1A1F26;
+    --ink: #E8EAED;
+    --sub: #9AA4AF;
+    --line: #2D343D;
+    --pri: #8AB4F8;
+    --priT: #0B1A33;
+    --soft: #1E2D4A;
+    --ok: #81C995;
+    --okBg: #14301C;
+    --warn: #FBBC04;
+    --warnBg: #3A2D0A;
+    --bad: #F28B82;
+    --badBg: #3B1816;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #111418;
+  --card: #1A1F26;
+  --ink: #E8EAED;
+  --sub: #9AA4AF;
+  --line: #2D343D;
+  --pri: #8AB4F8;
+  --priT: #0B1A33;
+  --soft: #1E2D4A;
+  --ok: #81C995;
+  --okBg: #14301C;
+  --warn: #FBBC04;
+  --warnBg: #3A2D0A;
+  --bad: #F28B82;
+  --badBg: #3B1816;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.5 "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Header & Navigation */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 17px 16px 12px;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 5;
+}
+header::before, .narrow::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 5px;
+  background: linear-gradient(90deg, #4285F4 25%, #EA4335 25% 50%, #FBBC05 50% 75%, #34A853 75%);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: "Plus Jakarta Sans", "Roboto", sans-serif;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  cursor: pointer;
+}
+.brand svg { width: 26px; height: 26px; }
+.brand b { color: var(--pri); }
+nav { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* Layout & Cards */
+main { max-width: 960px; margin: 0 auto; padding: 20px 16px 48px; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  padding: 22px;
+}
+.narrow {
+  max-width: 440px;
+  margin: 0 auto;
+  position: relative;
+  overflow: hidden;
+  padding-top: 30px;
+}
+.hero { display: grid; gap: 28px; align-items: center; }
+@media (min-width: 820px) { .hero { grid-template-columns: 1.2fr 1fr; } }
+
+h1, h2 { font-family: "Plus Jakarta Sans", "Roboto", sans-serif; letter-spacing: -.01em; }
+h1 { font-size: 24px; margin: 0 0 6px; }
+h2 { font-size: 17px; margin: 0 0 4px; }
+.hero h1 { font-size: clamp(28px, 5vw, 42px); line-height: 1.15; letter-spacing: -.02em; }
+.sub { color: var(--sub); font-size: 13px; }
+.mono { font-family: "Roboto Mono", ui-monospace, Menlo, monospace; font-size: 12px; }
+
+/* Buttons & Badges */
+.btn {
+  font: inherit;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 11px 18px;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.btn:hover { filter: brightness(0.97); }
+.btn.p { background: var(--pri); color: var(--priT); border-color: var(--pri); }
+.btn.soft { background: var(--soft); border-color: var(--soft); color: var(--pri); }
+.btn.s { padding: 9px 14px; font-size: 13px; min-height: 40px; }
+.btn.xs { min-height: 0; padding: 2px 10px; font-size: 12px; }
+.btn.w { width: 100%; }
+
+.chip {
+  display: inline-block;
+  background: var(--soft);
+  color: var(--pri);
+  font-weight: 600;
+  font-size: 12px;
+  padding: 6px 14px;
+  border-radius: 999px;
+}
+.pill {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--pri);
+}
+.pill.ok { background: var(--okBg); color: var(--ok); }
+.pill.warn { background: var(--warnBg); color: var(--warn); }
+.pill.bad { background: var(--badBg); color: var(--bad); }
+
+/* Forms & Inputs */
+label { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 5px; }
+input, select, textarea {
+  font: inherit;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+}
+input:focus, textarea:focus, select:focus { outline: 2px solid var(--pri); outline-offset: 0; }
+input.okf { border-color: var(--ok); }
+input.badf { border-color: var(--bad); }
+
+.hlp { font-size: 12px; color: var(--sub); margin-top: 4px; min-height: 16px; }
+.hlp.ok { color: var(--ok); }
+.hlp.bad { color: var(--bad); }
+.err { color: var(--bad); font-size: 13px; margin-top: 8px; min-height: 18px; }
+
+.pins { display: flex; gap: 10px; }
+.pins input {
+  width: 52px;
+  height: 56px;
+  text-align: center;
+  font-size: 22px;
+  font-family: "Roboto Mono", monospace;
+  font-weight: 700;
+  padding: 0;
+}
+.meter { height: 6px; background: var(--line); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+.meter i { display: block; height: 100%; width: 0; transition: .3s; }
+
+/* Grids, Tables & Charts */
+.grid { display: grid; gap: 12px; }
+.g4 { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.g2 { grid-template-columns: 1fr; }
+@media (min-width: 760px) { .g2 { grid-template-columns: 1fr 1.6fr; } }
+
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.row.start { justify-content: flex-start; }
+.row.nowrap { flex-wrap: nowrap; }
+.row.end { align-items: flex-end; }
+.stack > * + * { margin-top: 12px; }
+
+.step { padding: 14px; border-radius: 20px; }
+.step b { display: block; font-size: 11px; font-family: "Roboto Mono", monospace; color: var(--pri); }
+.step span { font-size: 12px; color: var(--sub); }
+.num { font-size: 28px; font-weight: 700; }
+
+.item { border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.item.new { border-color: var(--warn); background: var(--warnBg); }
+.fb-img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; margin: 6px 6px 0 0; border: 1px solid var(--line); }
+
+.bars { display: flex; align-items: flex-end; gap: 8px; height: 120px; border-bottom: 1px solid var(--line); }
+.bars > div { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; font-size: 10px; color: var(--sub); }
+.bars .pr { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 3px; }
+.bars i, .bars u { display: block; width: 40%; max-width: 14px; min-height: 2px; border-radius: 4px 4px 0 0; text-decoration: none; }
+.bars i { background: var(--pri); }
+.bars u { background: var(--star); }
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 9px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.scroll { overflow-x: auto; }
+
+/* Demo Banner, Modal & Toast */
+.demo {
+  background: var(--warnBg);
+  color: var(--warn);
+  font-size: 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  margin-bottom: 14px;
+}
+body.nodemo .demo { display: none; }
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, .55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 20;
+}
+.modal .card { max-width: 420px; text-align: center; }
+.modal img { width: 100%; border-radius: 12px; }
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--bg);
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transition: .2s;
+  max-width: 90vw;
+  z-index: 30;
+}
+#toast.on { opacity: 1; }
+
+.stand {
+  display: block;
+  width: min(420px, 100%);
+  height: auto;
+  margin: 0 auto;
+  border-radius: 28px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
+  overflow: hidden;
+}
+
+/* Customer Scan View (Google Maps Review Style) */
+body.bare { background: #F1F3F4; }
+body.bare header { display: none; }
+body.bare main { max-width: none; padding: 0; }
+
+.gm {
+  max-width: 430px;
+  margin: 0 auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: #FFFFFF;
+  color: #202124;
+  display: flex;
+  flex-direction: column;
+  font-family: "Roboto", system-ui, sans-serif;
+}
+@media (min-width: 640px) {
+  .gm {
+    height: 820px;
+    max-height: 92vh;
+    min-height: 0;
+    margin: 4vh auto;
+    border-radius: 28px;
+    border: 1px solid #DADCE0;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, .1), 0 8px 10px -6px rgba(0, 0, 0, .1);
+    overflow: hidden;
+  }
+  .gmfoot { position: static; }
+}
+
+.gmh { display: flex; justify-content: flex-end; padding: 16px 16px 4px; }
+.gmx {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 0;
+  background: #F1F3F4;
+  color: #3C4043;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.gmmain {
+  flex: 1;
+  padding: 4px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.gmmain::-webkit-scrollbar { display: none; }
+
+.gmrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.gmprof { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.gmav {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #E8EAED;
+  border: 1px solid #DADCE0;
+  flex: none;
+}
+.gmname {
+  font: 500 15px "Plus Jakarta Sans", sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gmname-edit { cursor: pointer; display: block; }
+.gmname-input {
+  border: 0;
+  border-bottom: 1px solid #006978;
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  width: 11rem;
+  padding: 0;
+  color: #202124;
+}
+.gmsub { font-size: 12px; color: #5F6368; }
+.gmi {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  background: none;
+  border-radius: 50%;
+  color: #3C4043;
+  cursor: pointer;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.gminfo {
+  background: #F1F3F4;
+  color: #3C4043;
+  font-size: 12px;
+  line-height: 1.5;
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+
+.gmstars { display: flex; justify-content: space-between; max-width: 330px; width: 100%; margin: 0 auto; }
+.gmstar { border: 0; background: none; padding: 4px; cursor: pointer; }
+.gmlab { text-align: center; font-size: 13px; color: #3C4043; min-height: 20px; margin-top: -10px; }
+
+.gmsubs { display: flex; flex-direction: column; gap: 14px; }
+.gmsubs > div { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+.gmsubs > div > span { display: flex; gap: 10px; }
+.gmsubs button { border: 0; background: none; padding: 0; cursor: pointer; }
+
+.gmta {
+  width: 100%;
+  border: 1px solid #C4C7C5;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font: 14px/1.5 Roboto, sans-serif;
+  color: #202124;
+  background: #FFFFFF;
+  resize: none;
+}
+.gmta:focus { outline: 2px solid #006978; outline-offset: -1px; border-color: #006978; }
+
+.gmbtn {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 0;
+  font: 500 14px "Plus Jakarta Sans", sans-serif;
+  cursor: pointer;
+  background: #006978;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.gmbtn:hover { background: #005662; }
+.gmbtn:disabled { background: #E8EAED; color: #80868B; cursor: not-allowed; }
+.gmbtn.alt { background: #DDF3FA; color: #004D59; }
+.gmbtn.alt:hover { background: #CEECF6; }
+.gmbtn.out { background: #FFFFFF; border: 1px solid #C4C7C5; color: #006978; }
+.gmbtn.out:hover { background: #F8F9FA; }
+
+.gmfoot {
+  position: sticky;
+  bottom: 0;
+  background: #FFFFFF;
+  border-top: 1px solid #E8EAED;
+  padding: 14px 20px;
+}
+
+.gmcard {
+  background: #F1F3F4;
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.gmcard h3 { margin: 0; font: 400 15px "Plus Jakarta Sans", sans-serif; }
+.gmchips { display: flex; flex-wrap: wrap; gap: 8px; }
+.gmchips button {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: #FFFFFF;
+  font-size: 13px;
+  cursor: pointer;
+  color: #202124;
+}
+.gmchips button.on {
+  background: #DDF3FA;
+  color: #004D59;
+  border-color: #006978;
+  font-weight: 500;
+}
+
+.gmc {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+  padding: 32px 24px;
+}
+.gmc h2 { font: 500 20px "Plus Jakarta Sans", sans-serif; margin: 0; }
+.gmc p { margin: 0; font-size: 14px; color: #5F6368; max-width: 300px; line-height: 1.5; }
+
+.gmbdg { font-size: 12px; font-weight: 700; color: #188038; text-align: left; }
+.gmdraft {
+  width: 100%;
+  background: #F1F3F4;
+  border-radius: 16px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.gmbar { width: 100%; height: 4px; background: #E8EAED; border-radius: 99px; overflow: hidden; }
+.gmbar i { display: block; height: 100%; background: #006978; width: 0; animation: cd 4s linear forwards; }
+@keyframes cd { to { width: 100%; } }
+
+.gmthumbs { display: flex; gap: 10px; }
+.gmthumbs div { position: relative; }
+.gmthumbs img { width: 72px; height: 72px; object-fit: cover; border-radius: 12px; border: 1px solid #DADCE0; }
+.gmthumbs button {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(32, 33, 36, .75);
+  color: #FFFFFF;
+  font-size: 13px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.gmd { margin: 0 20px 16px; color: #9A5700; background: #FEF3D6; }
+
+@keyframes pulse {
+  0% { transform: scale(.94); }
+  55% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+.pulse { animation: pulse .22s cubic-bezier(.2, 0, 0, 1); }
+.ck { stroke-dasharray: 166; stroke-dashoffset: 166; animation: dr .45s cubic-bezier(.65, 0, .45, 1) forwards; }
+.ck2 { stroke-dasharray: 48; stroke-dashoffset: 48; animation: dr .32s cubic-bezier(.65, 0, .45, 1) .3s forwards; }
+@keyframes dr { to { stroke-dashoffset: 0; } }
+</style>
 </head>
-<body class="bg-[#F8FAFC] dark:bg-[#0F1115] text-[#1F1F1F] dark:text-[#E3E3E3] antialiased min-h-screen flex flex-col transition-colors duration-200">
+<body>
+<header>
+  <div class="brand" data-a="go" data-r="home"><span id="logoG"></span><span>ReviewBoost<b>.id</b></span></div>
+  <nav id="nav"></nav>
+</header>
+<main id="app"><p class="sub">Memuat…</p></main>
+<div id="toast" role="status"></div>
 
-  <!-- TOP APP BAR (ADAPTIF ROLE: PUBLIK / OWNER / SUPER ADMIN) -->
-  <header id="app-navbar" class="sticky top-0 z-30 bg-white/95 dark:bg-[#161920]/95 backdrop-blur border-b border-[#E0E2E7] dark:border-[#2B303B]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <!-- Brand Logo SVG Profesional -->
-      <a href="?" class="flex items-center gap-3">
-        <svg class="w-9 h-9 shrink-0" viewBox="0 0 48 48" fill="none">
-          <rect width="48" height="48" rx="14" fill="#0B57D0"/>
-          <path d="M24 10L27.9 18.5L37.2 19.6L30.3 26L32.1 35.2L24 30.7L15.9 35.2L17.7 26L10.8 19.6L20.1 18.5L24 10Z" fill="#FBBC05"/>
-          <circle cx="37" cy="11" r="4" fill="#34A853"/>
-        </svg>
-        <div class="leading-tight">
-          <span class="font-semibold text-base tracking-tight block">ReviewBoost<span class="text-[#0B57D0] dark:text-[#A8C7FA]">.id</span></span>
-          <span id="nav-role-subtitle" class="text-[11px] text-[#444746] dark:text-[#9AA0A6] block">Smart Google Review Platform</span>
-        </div>
-      </a>
+<script>
+/* ===== Lapisan 1: Utilitas & Helper ===== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = t => new Date(t).toLocaleString('id-ID', {dateStyle:'medium', timeStyle:'short'});
+let tt;
+const toast = m => {
+  const e = $('#toast');
+  e.textContent = m;
+  e.classList.add('on');
+  clearTimeout(tt);
+  tt = setTimeout(() => e.classList.remove('on'), 3000);
+};
+const rnd = (n, set = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789') =>
+  Array.from(crypto.getRandomValues(new Uint32Array(n)), v => set[v % set.length]).join('');
+const sha = async s =>
+  [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))]
+    .map(x => x.toString(16).padStart(2, '0')).join('');
 
-      <!-- Dynamic Role Navigation + Theme & Lang Switcher -->
-      <div class="flex items-center gap-2">
-        <div id="nav-role-links" class="hidden sm:flex items-center gap-1.5"></div>
+const WEAK_PIN_RE = /^(\d)\1{3}$|^1234$|^4321$|^0000$/;
+const okMaps = u => {
+  try {
+    const x = new URL(u), h = x.hostname;
+    return x.protocol === 'https:' && (
+      h === 'g.page' ||
+      h === 'maps.app.goo.gl' ||
+      h === 'search.google.com' ||
+      (/(^|\.)google\.[a-z.]+$/.test(h) && x.pathname.startsWith('/maps'))
+    );
+  } catch { return false; }
+};
 
-        <!-- Language Switcher -->
-        <button type="button" onclick="toggleLanguage()" id="btn-lang"
-                class="px-3 py-1.5 rounded-full text-xs font-semibold border border-[#C4C7C5] dark:border-[#444746] hover:bg-[#F0F4F9] dark:hover:bg-[#232730]">
-          ID
-        </button>
+/* ===== Lapisan 2: Penyimpanan Data (Ganti dengan Supabase/API di Produksi) ===== */
+let db;
+const save = () => {
+  try {
+    localStorage.setItem('rb4', JSON.stringify(db));
+  } catch {
+    toast('Penyimpanan penuh. Beberapa foto lama mungkin perlu dihapus.');
+  }
+};
 
-        <!-- Light / Dark Mode Switcher -->
-        <button type="button" onclick="toggleDarkMode()" title="Ubah Tema Terang/Gelap"
-                class="w-9 h-9 rounded-full flex items-center justify-center border border-[#C4C7C5] dark:border-[#444746] hover:bg-[#F0F4F9] dark:hover:bg-[#232730] text-sm">
-          <span id="theme-icon">🌙</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- ===================================================================== -->
-  <!-- VIEW 1: PORTAL GERBANG CEPAT (LANDING PAGE /)                         -->
-  <!-- ===================================================================== -->
-  <main id="view-home" class="hidden flex-1 py-10 sm:py-16 px-4 sm:px-6">
-    <div class="max-w-5xl mx-auto grid lg:grid-cols-12 gap-10 items-center">
-      <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E8F0FE] dark:bg-[#004A77] text-[#0B57D0] dark:text-[#C2E7FF] text-xs font-semibold">
-          <span class="w-2 h-2 rounded-full bg-[#34A853]"></span>
-          <span data-i18n="badge_home">One-Time Purchase • Terintegrasi LYNK.id & Google Maps</span>
-        </div>
-
-        <h1 class="text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.15]" data-i18n="hero_title">
-          Portal Aktivasi & Manajemen Stand Google Review.
-        </h1>
-
-        <p class="text-sm sm:text-base text-[#444746] dark:text-[#C4C7C5] leading-relaxed max-w-xl mx-auto lg:mx-0" data-i18n="hero_desc">
-          Sudah menerima QR / Stand Akrilik dari LYNK.id? Aktifkan dalam 1 menit atau masuk ke Dashboard Pemilik Usaha untuk memantau ulasan pelanggan.
-        </p>
-
-        <!-- Gerbang Cepat 2 Tombol Utama + Beli di LYNK -->
-        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
-          <button type="button" onclick="promptOpenActivation()"
-                  class="px-6 py-3.5 rounded-full bg-[#0B57D0] hover:bg-[#0842A0] text-white text-sm font-medium transition shadow-xs">
-            ⚡ <span data-i18n="btn_activate_qr">Aktivasi Stand QR</span>
-          </button>
-          <a href="?page=portal"
-             class="px-6 py-3.5 rounded-full bg-[#C2E7FF] hover:bg-[#A8D8FA] text-[#001D35] text-sm font-semibold transition">
-            📊 <span data-i18n="btn_login_owner">Login Dashboard Toko</span>
-          </a>
-          <a id="link-lynk-home" href="https://lynk.id/rzlhmdproject" target="_blank" rel="noopener noreferrer"
-             class="px-5 py-3.5 rounded-full border border-[#C4C7C5] dark:border-[#444746] hover:bg-[#F0F4F9] dark:hover:bg-[#1E222B] text-sm font-medium transition">
-            <span data-i18n="btn_buy_lynk">Order di LYNK.id ↗</span>
-          </a>
-        </div>
-      </div>
-
-      <!-- Mockup Stand Akrilik 4 Kuadran Google (Sesuai Referensi Gambar) -->
-      <div class="lg:col-span-5 flex flex-col items-center">
-        <div class="g-acrylic-quad p-4 rounded-[30px] shadow-md w-72 sm:w-80">
-          <div class="bg-white rounded-[22px] p-5 text-center space-y-4 text-[#1F1F1F]">
-            <div>
-              <svg class="w-8 h-8 mx-auto mb-1.5" viewBox="0 0 24 24">
-                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
-                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
-                <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
-                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
-              </svg>
-              <p class="text-xs font-medium text-[#444746]">Bantu Kami Dengan</p>
-              <p class="text-lg font-bold tracking-tight">Google Review</p>
-              <div class="text-[#F9AB00] text-lg tracking-widest leading-none mt-1">★★★★★</div>
-            </div>
-
-            <div class="grid grid-cols-2 items-center border-t border-b border-slate-200 py-3 divide-x divide-slate-200">
-              <div class="pr-2 flex flex-col items-center gap-1.5">
-                <div class="w-11 h-11 rounded-full bg-slate-100 flex items-center justify-center text-[#0B57D0]">
-                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.288 15.038a5.25 5.25 0 017.424 0M5.106 11.856c3.807-3.808 9.98-3.808 13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0"/>
-                  </svg>
-                </div>
-                <span class="text-[9px] font-bold tracking-wider uppercase">Tempelkan HP Kamu</span>
-              </div>
-              <div class="pl-2 flex flex-col items-center gap-1.5">
-                <div id="home-mockup-qr" class="w-14 h-14 flex items-center justify-center"></div>
-                <span class="text-[9px] font-bold tracking-wider uppercase">Scan QR</span>
-              </div>
-            </div>
-
-            <p class="text-[10px] font-mono text-[#444746]">REVIEWBOOST.ID • SMART STAND</p>
-          </div>
-        </div>
-        <div class="w-56 h-3.5 bg-[#1F1F1F] rounded-b-xl mt-0.5"></div>
-      </div>
-    </div>
-  </main>
-
-  <!-- ===================================================================== -->
-  <!-- VIEW 2: AKTIVASI QR KOSONG (BERSEBELAHAN: FORM KIRI + MOCKUP KANAN)   -->
-  <!-- ===================================================================== -->
-  <main id="view-activate" class="hidden flex-1 py-8 px-4 sm:px-6">
-    <div class="max-w-6xl mx-auto grid lg:grid-cols-12 gap-8 items-start">
-      <!-- KIRI: Form Aktivasi Lengkap -->
-      <div class="lg:col-span-7 g-card bg-white dark:bg-[#161920] border border-[#E0E2E7] dark:border-[#2B303B] p-6 sm:p-8 space-y-5">
-        <div class="border-b border-[#E0E2E7] dark:border-[#2B303B] pb-4 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <span id="act-serial-badge" class="px-3 py-1 rounded-full bg-[#E8F0FE] dark:bg-[#004A77] text-[#0B57D0] dark:text-[#C2E7FF] font-mono text-xs font-bold">
-              UNIT: RB-2026-001
-            </span>
-            <h1 class="text-xl sm:text-2xl font-semibold mt-2">Aktivasi Stand QR Usaha</h1>
-            <p class="text-xs text-[#444746] dark:text-[#9AA0A6] mt-0.5">
-              Lengkapi data di bawah. Pastikan Email sesuai dengan email pemesanan di LYNK.id.
-            </p>
-          </div>
-        </div>
-
-        <form onsubmit="handleCustomerActivation(event)" class="space-y-4">
-          <div class="grid sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-semibold mb-1">Nama Usaha / Toko *</label>
-              <input type="text" id="act-biz-name" oninput="syncLiveMockup()" required placeholder="Contoh: Kopi Senja Cirebon"
-                     class="w-full px-3.5 py-2.5 rounded-xl border border-[#C4C7C5] dark:border-[#444746] bg-transparent text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold mb-1">Kategori Usaha *</label>
-              <select id="act-category" class="w-full px-3.5 py-2.5 rounded-xl border border-[#C4C7C5] dark:border-[#444746] bg-white dark:bg-[#161920] text-sm">
-                <option value="Kafe & Restoran">Kafe & Restoran</option>
-                <option value="Klinik & Kesehatan">Klinik & Kesehatan</option>
-                <option value="Salon, Barbershop & Spa">Salon, Barbershop & Spa</option>
-                <option value="Bengkel & Otomotif">Bengkel & Otomotif</option>
-                <option value="Hotel & Penginapan">Hotel & Penginapan</option>
-                <option value="Toko Retail & Jasa">Toko Retail & Jasa</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="grid sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-semibold mb-1">Nomor WhatsApp *</label>
-              <input type="tel" id="act-wa" required placeholder="081234567890"
-                     class="w-full px-3.5 py-2.5 rounded-xl border border-[#C4C7C5] dark:border-[#444746] bg-transparent text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold mb-1">Email (Sesuai Pesanan LYNK.id) *</label>
-              <input type="email" id="act-email" required placeholder="customer@email.com"
-                     class="w-full px-3.5 py-2.5 rounded-xl border border-[#C4C7C5] dark:border-[#444746] bg-transparent text-sm" />
-            </div>
-          </div>
-
-          <!-- Link Google Review + Panduan & Konverter Place ID -->
-          <div class="p-4 rounded-2xl bg-[#F0F4F9] dark:bg-[#1E222B] space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <label class="text-xs font-semibold">Link Google Rating / Review Usaha *</label>
-              <button type="button" onclick="toggleMapsHelper()" class="text-xs font-semibold text-[#0B57D0] dark:text-[#A8C7FA] hover:underline">
-                Cara Ambil / Konverter Link Review ▾
-              </button>
-            </div>
-            <input type="url" id="act-gmaps" required placeholder="https://g.page/r/.../review atau tempel Place ID di bantuan"
-                   class="w-full px-3.5 py-2.5 rounded-xl border border-[#C4C7C5] dark:border-[#444746] bg-white dark:bg-[#161920] text-sm" />
-
-            <!-- Bantuan Konverter Link Google Review -->
-            <div id="maps-helper-box" class="hidden pt-2 border-t border-[#E0E2E7] dark:border-[#2B303B] space-y-2 text-xs">
-              <p class="text-[#444746] dark:text-[#C4C7C5]">
-                1. Buka <strong>Google Business Profile</strong> Anda ➔ pilih <strong>Minta Ulasan (Ask for reviews)</strong> ➔ salin linknya, <strong>ATAU</strong> masukkan <strong>Google Place ID</strong> di bawah untuk diubah otomatis menjadi link ulasan langsung:
-              </p>
-              <div class="flex gap-2">
-                <input type="text" id="place-id-input" placeholder="Contoh: ChIJN1t_tDeuEmsRUsoyG83frY4"
-                       class="flex-1 px-3 py-2 rounded-xl border border-[#C4C7C5] dark:border-[#444746] bg-white dark:bg-[#161920] font-mono text-xs" />
-                <button type="button" onclick="convertPlaceIdToReviewLink()"
-                        class="px-3.5 py-2 rounded-xl bg-[#0B57D0] text-white font-semibold">
-                  Konversi Link
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold mb-1">Buat Password Dashboard Owner *</label>
-            <input type="password" id="act-password" required minlength="6" placeholder="Minimal 6 karakter"
-                   class="w-full px-3.5 py-2.5 rounded-xl border border-[#C4C7C5] dark:border-[#444746] bg-transparent text-sm" />
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
-            <button type="button" onclick="contactSuperAdminWa('Bantuan Aktivasi QR ' + activeUnitSerial)"
-                    class="text-xs font-medium text-[#444746] dark:text-[#9AA0A6] hover:text-[#0B57D0]">
-              Salah email LYNK? Hubungi Super Admin via WhatsApp ↗
-            </button>
-            <button type="submit" id="btn-submit-act"
-                    class="w-full sm:w-auto px-7 py-3 rounded-full bg-[#0B57D0] hover:bg-[#0842A0] text-white text-sm font-medium transition">
-              Aktifkan QR Sekarang
-            </button>
-          </div>
-        </form>
-      </div>
-
-      <!-- KANAN: Live Mockup Stand Akrilik -->
-      <div class="lg:col-span-5 flex flex-col items-center sticky top-24">
-        <p class="text-xs font-semibold text-[#444746] dark:text-[#9AA0A6] mb-3 uppercase tracking-wider">Pratinjau Stand QR Anda</p>
-        <div class="g-acrylic-quad p-4 rounded-[30px] shadow-md w-72 sm:w-80">
-          <div class="bg-white rounded-[22px] p-5 text-center space-y-4 text-[#1F1F1F]">
-            <div>
-              <p id="live-mockup-biz" class="text-sm font-bold text-[#0B57D0] uppercase truncate">NAMA USAHA ANDA</p>
-              <p class="text-xs font-medium text-[#444746] mt-0.5">Bantu Kami Dengan</p>
-              <p class="text-lg font-bold tracking-tight">Google Review</p>
-              <div class="text-[#F9AB00] text-lg tracking-widest leading-none mt-1">★★★★★</div>
-            </div>
-
-            <div class="grid grid-cols-2 items-center border-t border-b border-slate-200 py-3 divide-x divide-slate-200">
-              <div class="pr-2 flex flex-col items-center gap-1.5">
-                <div class="w-11 h-11 rounded-full bg-slate-100 flex items-center justify-center text-[#0B57D0]">
-                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.288 15.038a5.25 5.25 0 017.424 0M5.106 11.856c3.807-3.808 9.98-3.808 13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0"/>
-                  </svg>
-                </div>
-                <span class="text-[9px] font-bold tracking-wider uppercase">Tempelkan HP Kamu</span>
-              </div>
-              <div class="pl-2 flex flex-col items-center gap-1.5">
-                <div id="act-mockup-qr" class="w-14 h-14 flex items-center justify-center"></div>
-                <span class="text-[9px] font-bold tracking-wider uppercase">Scan QR</span>
-              </div>
-            </div>
-
-            <p id="live-mockup-serial" class="text-[10px] font-mono font-semibold text-[#444746]">SERIAL: RB-2026-001</p>
-          </div>
-        </div>
-        <div class="w-56 h-3.5 bg-[#1F1F1F] rounded-b-xl mt-0.5"></div>
-      </div>
-    </div>
-
-    <!-- Modal Pilihan Setelah Aktivasi Berhasil (Bisa ke Dashboard Owner atau Uji Halaman Rating) -->
-    <div id="post-activate-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-      <div class="bg-white dark:bg-[#161920] border border-[#E0E2E7] dark:border-[#2B303B] rounded-3xl max-w-md w-full p-6 text-center space-y-4">
-        <div class="w-12 h-12 rounded-full bg-[#E6F4EA] text-[#1E8E3E] mx-auto flex items-center justify-center text-xl font-bold">✓</div>
-        <h2 class="text-lg font-semibold">Stand QR Berhasil Diaktifkan!</h2>
-        <p class="text-xs text-[#444746] dark:text-[#C4C7C5]">
-          Pilih tujuan Anda berikutnya: uji coba langsung tampilan rating pelanggan atau buka Dashboard Pemilik Usaha.
-        </p>
-        <div class="grid sm:grid-cols-2 gap-2.5 pt-2">
-          <button type="button" onclick="location.reload()"
-                  class="py-2.5 px-4 rounded-full bg-[#0B57D0] text-white text-xs font-semibold">
-            Uji Halaman Rating
-          </button>
-          <a href="?page=portal"
-             class="py-2.5 px-4 rounded-full bg-[#C2E7FF] text-[#001D35] text-xs font-semibold">
-            Buka Dashboard Toko
-          </a>
-        </div>
-      </div>
-    </div>
-  </main>
-
-  <!-- ===================================================================== -->
-  <!-- VIEW 3: HALAMAN RATING PELANGGAN TOKO (?unit=... AKTIF)               -->
-  <!-- ===================================================================== -->
-  <main id="view-rating" class="hidden flex-1 flex items-center justify-center p-4">
-    <!-- Jika Unit Sedang Di-Pause / Suspended -->
-    <div id="rating-paused-card" class="hidden max-w-md w-full g-card bg-white dark:bg-[#161920] border border-[#E0E2E7] dark:border-[#2B303B] p-8 text-center space-y-3">
-      <div class="w-12 h-12 rounded-full bg-[#FEF7E0] text-[#B06000] mx-auto flex items-center justify-center text-xl font-bold">⏸</div>
-      <h2 class="text-lg font-semibold" data-i18n="paused_title">Stand Ulasan Sedang Dijeda</h2>
-      <p class="text-xs text-[#444746] dark:text-[#9AA0A6]" data-i18n="paused_desc">
-        Pemilik usaha sedang menonaktifkan sementara pengumpulan ulasan pada unit ini.
-      </p>
-    </div>
-
-    <!-- Kartu Google Rating Pelanggan -->
-    <div id="rating-active-card" class="hidden max-w-md w-full g-card bg-white dark:bg-[#161920] border border-[#E0E2E7] dark:border-[#2B303B] overflow-hidden shadow-sm">
-      <div class="h-1.5 bg-gradient-to-r from-[#4285F4] via-[#EA4335] via-[#FBBC05] to-[#34A853]"></div>
-
-      <div class="p-6 text-center border-b border-[#E0E2E7] dark:border-[#2B303B] space-y-1.5">
-        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F0F4F9] dark:bg-[#1E222B] text-[11px] font-medium">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24">
-            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
-            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
-            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
-            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
-          </svg>
-          <span>Google Review</span>
-        </div>
-        <h1 id="rate-biz-title" class="text-xl font-semibold">Nama Usaha</h1>
-        <p id="rate-biz-cat" class="text-xs text-[#444746] dark:text-[#9AA0A6]">Kategori Usaha</p>
-      </div>
-
-      <div class="p-6 space-y-5">
-        <!-- Bintang 1-5 -->
-        <div class="text-center space-y-2">
-          <p class="text-sm font-medium" data-i18n="rate_prompt">Bagikan pengalaman Anda di tempat ini</p>
-          <div class="flex justify-center gap-2.5 pt-1">
-            <button type="button" onclick="onCustomerStarClick(1)" class="rate-star text-4xl text-[#DADCE0] dark:text-[#3C4043] transition transform hover:scale-110">★</button>
-            <button type="button" onclick="onCustomerStarClick(2)" class="rate-star text-4xl text-[#DADCE0] dark:text-[#3C4043] transition transform hover:scale-110">★</button>
-            <button type="button" onclick="onCustomerStarClick(3)" class="rate-star text-4xl text-[#DADCE0] dark:text-[#3C4043] transition transform hover:scale-110">★</button>
-            <button type="button" onclick="onCustomerStarClick(4)" class="rate-star text-4xl text-[#DADCE0] dark:text-[#3C4043] transition transform hover:scale-110">★</button>
-            <button type="button" onclick="onCustomerStarClick(5)" class="rate-star text-4xl text-[#DADCE0] dark:text-[#3C4043] transition transform hover:scale-110">★</button>
-          </div>
-          <p id="rate-star-label" class="text-xs font-medium text-[#0B57D0] dark:text-[#A8C7FA] min-h-[18px]"></p>
-        </div>
-
-        <!-- Anti-Spam Notice -->
-        <div id="spam-lock-notice" class="hidden p-3.5 rounded-2xl bg-[#FEF7E0] text-[#1F1F1F] text-xs text-center">
-          Perangkat Anda sudah mengirimkan penilaian untuk tempat ini dalam 24 jam terakhir. Terima kasih!
-        </div>
-
-        <!-- RATING 4-5: AI REVIEW GENERATOR + SALIN & BUKA GOOGLE MAPS -->
-        <div id="high-rating-panel" class="hidden space-y-3.5 pt-4 border-t border-[#E0E2E7] dark:border-[#2B303B]">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-[#0B57D0] dark:text-[#A8C7FA]" data-i18n="ai_draft_label">✨ Saran Ulasan Natural (Bisa Diedit):</span>
-            <button type="button" onclick="generateNaturalReview()" class="text-xs font-semibold text-[#1E8E3E] hover:underline" data-i18n="btn_regenerate">
-              Acak Ulang ↻
-            </button>
-          </div>
-
-          <textarea id="ai-review-text" rows="3" class="w-full p-3 rounded-2xl border border-[#C4C7C5] dark:border-[#444746] bg-[#F8FAFC] dark:bg-[#0F1115] text-xs leading-relaxed"></textarea>
-
-          <button type="button" onclick="copyAndOpenGoogleMaps()"
-                  class="w-full py-3 rounded-full bg-[#0B57D0] hover:bg-[#0842A0] text-white text-sm font-medium transition">
-            📋 <span data-i18n="btn_copy_open_gmaps">Salin Ulasan & Buka Google Maps ↗</span>
-          </button>
-        </div>
-
-        <!-- RATING 1-3: SIMPAN MASUKAN PRIVAT KE DATABASE (TANPA REPOT KE WA) -->
-        <div id="low-rating-panel" class="hidden space-y-3.5 pt-4 border-t border-[#E0E2E7] dark:border-[#2B303B]">
-          <p class="text-xs text-[#444746] dark:text-[#C4C7C5]" data-i18n="low_prompt">
-            Apa yang bisa kami tingkatkan? Masukan Anda dikirim langsung secara privat ke pemilik usaha.
-          </p>
-
-          <!-- Chip Kategori ala Google Rating -->
-          <div class="flex flex-wrap gap-1.5" id="feedback-tags">
-            <button type="button" onclick="toggleFeedbackTag(this, 'Pelayanan')" class="fb-tag px-3 py-1 rounded-full border border-[#C4C7C5] dark:border-[#444746] text-xs">Pelayanan</button>
-            <button type="button" onclick="toggleFeedbackTag(this, 'Kebersihan')" class="fb-tag px-3 py-1 rounded-full border border-[#C4C7C5] dark:border-[#444746] text-xs">Kebersihan</button>
-            <button type="button" onclick="toggleFeedbackTag(this, 'Kualitas / Rasa')" class="fb-tag px-3 py-1 rounded-full border border-[#C4C7C5] dark:border-[#444746] text-xs">Kualitas / Rasa</button>
-            <button type="button" onclick="toggleFeedbackTag(this, 'Harga')" class="fb-tag px-3 py-1 rounded-full border border-[#C4C7C5] dark:border-[#444746] text-xs">Harga</button>
-          </div>
-
-          <textarea id="private-feedback-msg" rows="3" placeholder="Tuliskan masukan Anda di sini..."
-                    class="w-full p-3 rounded-2xl border border-[#C4C7C5] dark:border-[#444746] bg-transparent text-xs"></textarea>
-
-          <button type="button" id="btn-submit-private" onclick="submitPrivateFeedbackDb()"
-                  class="w-full py-3 rounded-full bg-[#1F1F1F] dark:bg-[#E3E3E3] text-white dark:text-[#1F1F1F] text-sm font-medium transition">
-            <span data-i18n="btn_send_feedback">Kirim Masukan</span>
-          </button>
-        </div>
-
-        <!-- Pesan Terima Kasih Tenang Setelah Kirim Masukan 1-3★ -->
-        <div id="low-rating-thanks" class="hidden p-4 rounded-2xl bg-[#E6F4EA] text-[#1E8E3E] text-xs text-center space-y-1">
-          <p class="font-semibold text-sm" data-i18n="thanks_title">Terima kasih atas masukan berharga Anda</p>
-          <p data-i18n="thanks_desc">Catatan Anda telah tersimpan langsung untuk evaluasi manajemen kami.</p>
-        </div>
-      </div>
-    </div>
-  </main>
-
-  <!-- ===================================================================== -->
-  <!-- VIEW 4: DASHBOARD OWNER / ADMIN CUSTOMER (?page=portal)               -->
-  <!-- ===================================================================== -->
-  <main id="view-portal" class="hidden flex-1 py-8 px-4 sm:px-6">
-    <div class="max-w-5xl mx-auto">
-      <!-- Login Owner -->
-      <div id="owner-login-card" class="max-w-md mx-auto g-card bg-white dark:bg-[#161920] border border-[#E0E2E7] dark:border-[#2B303B] p-7 space-y-5 mt-6">
-        <div>
-          <span class="px-3 py-1 rounded-full bg-[#C2E7FF] text-[#001D35] text-xs font-semibold">Admin Customer (Owner)</span>
-          <h2 class="text-xl font-semibold mt-2">Masuk ke Dashboard Toko</h2>
-          <p class="text-xs text-[#444746] dark:text-[#9AA0A6] mt-1">Pantau rating pelanggan, masukan privat, dan status aktif stand QR Anda.</p>
-        </div>
-
-        <form onsubmit="handleOwnerLogin(event)" class="space-y-4">
-          <div>
-            <label class="block text-xs font-semibold mb-1">Email Terdaftar</label>
-            <input type="email" id="own-login-email" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#C4C7C5] dark:border-[#444746] bg-transparent text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold mb-1">Password Dashboard</label>
-            <input type="password" id="own-login-pass" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#C4C7C5] dark:border-[#444746] bg-transparent text-sm" />
-          </div>
-          <button type="submit" class="w-full py-3 rounded-full bg-[#0B57D0] text-white text-sm font-medium">Masuk Dashboard</button>
-        </form>
-
-        <div class="pt-3 border-t border-[#E0E2E7] dark:border-[#2B303B] text-center">
-          <button type="button" onclick="contactSuperAdminWa('Halo Super Admin ReviewBoost.id, saya lupa password Dashboard Toko untuk email: ' + (document.getElementById('own-login-email').value || ''))"
-                  class="text-xs font-medium text-[#0B57D0] dark:text-[#A8C7FA] hover:underline">
-            Lupa Password? Hubungi Super Admin via WhatsApp ↗
-          </button>
-        </div>
-      </div>
-
-      <!-- Workspace Owner (Khusus Analitik, Kotak Masuk & Pause Stand — Tanpa Edit Profil/Multi-Stand) -->
-      <div id="owner-workspace" class="hidden space-y-6">
-        <div class="g-card bg-white dark:bg-[#161920] border border-[#E0E2E7] dark:border-[#2B303B] p-5 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h2 id="own-biz-header" class="text-xl font-semibold">Nama Usaha</h2>
-            <p class="text-xs text-[#444746] dark:text-[#9AA0A6] mt-0.5">
-              Unit QR: <strong id="own-unit-serial" class="font-mono"></strong> • Perubahan data/link Maps hubungi Super Admin
-            </p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <!-- Saklar Pause / Aktifkan Stand QR -->
-            <button type="button" id="btn-toggle-pause" onclick="toggleOwnerUnitPause()"
-                    class="px-4 py-2 rounded-full text-xs font-semibold border border-[#C4C7C5] dark:border-[#444746]">
-              ⏸ Jeda Sementara Stand
-            </button>
-            <button type="button" onclick="exportOwnerCsv()"
-                    class="px-4 py-2 rounded-full bg-[#C2E7FF] text-[#001D35] text-xs font-semibold">
-              ⬇ Ekspor Laporan CSV
-            </button>
-            <button type="button" onclick="contactSuperAdminWa('Halo Super Admin, saya pemilik usaha ' + currentOwner.business_name + ' ingin meminta bantuan/perubahan data.')"
-                    class="px-4 py-2 rounded-full border border-[#C4C7C5] dark:border-[#444746] text-xs font-medium">
-              Bantuan Super Admin ↗
-            </button>
-            <button type="button" onclick="logoutOwner()" class="px-3.5 py-2 rounded-full text-xs text-[#D93025] font-medium">
-              Keluar
-            </button>
-          </div>
-        </div>
-
-        <!-- Ringkasan Statistik Rating -->
-        <div class="grid grid-cols-3 gap-4">
-          <div class="g-card bg-white dark:bg-[#161920] border border-[#E0E2E7] dark:border-[#2B303B] p-5">
-            <p class="text-xs text-[#444746] dark:text-[#9AA0A6]">Total Penilaian</p>
-            <p id="own-stat-total" class="text-2xl font-semibold mt-1">0</p>
-          </div>
-          <div class="g-card bg-white dark:bg-[#161920] border border-[#E0E2E7] dark:border-[#2B303B] p-5">
-            <p class="text-xs text-[#444746] dark:text-[#9AA0A6]">Rating Positif (4–5★)</p>
-            <p id="own-stat-high" class="text-2xl font-semibold text-[#1E8E3E] mt-1">0</p>
-          </div>
-          <div class="g-card bg-white dark:bg-[#161920] border border-[#E0E2E7] dark:border-[#2B303B] p-5">
-            <p class="text-xs text-[#444746] dark:text-[#9AA0A6]">Masukan Privat (1–3★)</p>
-            <p id="own-stat-low" class="text-2xl font-semibold text-[#B06000] mt-1">0</p>
-          </div>
-        </div>
-
-        <!-- Riwayat Masukan Pelanggan -->
-        <div class="g-card bg-white dark:bg-[#161920] border border-[#E0E2E7] dark:border-[#2B303B] p-6 space-y-4">
-          <h3 class="text-base font-semibold">Riwayat Rating & Masukan Pelanggan</h3>
-          <div id="own-feedback-list" class="space-y-3"></div>
-        </div>
-      </div>
-    </div>
-  </main>
-
-  <!-- ===================================================================== -->
-  <!-- VIEW 5: KONSOL SUPER ADMIN (?page=admin)                              -->
-  <!-- ===================================================================== -->
-  <main id="view-admin" class="hidden flex-1 py-8 px-4 sm:px-6">
-    <div class="max-w-7xl mx-auto">
-      <!-- Login Super Admin -->
-      <div id="admin-login-card" class="max-w-md mx-auto g-card bg-white dark:bg-[#161920] border border-[#E0E2E7] dark:border-[#2B303B] p-7 space-y-5 mt-6">
-        <div>
-          <span class="px-3 py-1 rounded-full bg-[#0B57D0] text-white text-xs font-semibold">Super Admin Console</span>
-          <h2 class="text-xl font-semibold mt-2">Autentikasi Pusat Kendali</h2>
-        </div>
-        <form onsubmit="handleSuperAdminLogin(event)" class="space-y-4">
-          <div>
-            <label class="block text-xs font-semibold mb-1">Email Super Admin</label>
-            <input type="email" id="adm-login-email" required placeholder="Rizalhamdi2418@gmail.com"
-                   class="w-full px-3.5 py-2.5 rounded-xl border border-[#C4C7C5] dark:border-[#444746] bg-transparent text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold mb-1">Password Super Admin</label>
-            <input type="password" id="adm-login-pass" required placeholder="••••••"
-                   class="w-full px-3.5 py-2.5 rounded-xl border border-[#C4C7C5] dark:border-[#444746] bg-transparent text-sm" />
-          </div>
-          <button type="submit" class="w-full py-3 rounded-full bg-[#0B57D0] text-white text-sm font-medium">Buka Konsol Super Admin</button>
-        </form>
-      </div>
-
-      <!-- Workspace Super Admin -->
-      <div id="admin-workspace" class="hidden space-y-6">
-        <!-- Header & Notifikasi Real-Time -->
-        <div class="g-card bg-white dark:bg-[#161920] border border-[#E0E2E7] dark:border-[#2B303B] p-5 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <div class="flex items-center gap-2.5">
-              <h2 class="text-xl font-semibold">Super Admin Console</h2>
-              <span id="adm-notif-badge" class="px-2.5 py-0.5 rounded-full bg-[#FCE8E6] text-[#D93025] text-xs font-bold">
-                0 Aktivasi Baru
-              </span>
-            </div>
-            <p class="text-xs text-[#444746] dark:text-[#9AA0A6] mt-0.5">Generate QR per pesanan LYNK.id, cetak desain akrilik, dan kelola seluruh toko.</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="exportSuperAdminCsv()" class="px-4 py-2 rounded-full bg-[#C2E7FF] text-[#001D35] text-xs font-semibold">
-              ⬇ Ekspor Laporan CSV
-            </button>
-            <button type="button" onclick="logoutSuperAdmin()" class="px-4 py-2 rounded-full border border-[#C4C7C5] dark:border-[#444746] text-xs font-medium">
-              Keluar
-            </button>
-          </div>
-        </div>
-
-        <!-- 4 KPI Utama -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="g-card bg-white dark:bg-[#161920] border border-[#E0E2E7] dark:border-[#2B303B] p-5">
-            <p class="text-xs text-[#444746] dark:text-[#9AA0A6]">Total QR Dibuat</p>
-            <p id="kpi-qr-total" class="text-2xl font-semibold mt-1">0</p>
-          </div>
-          <div class="g-card bg-white dark:bg-[#161920] border border-[#E0E2E7] dark:border-[#2B303B] p-5">
-            <p class="text-xs text-[#444746] dark:text-[#9AA0A6]">QR Aktif Terpasang</p>
-            <p id="kpi-qr-active" class="text-2xl font-semibold text-[#1E8E3E] mt-1">0</p>
-          </div>
-          <div class="g-card bg-white dark:bg-[#161920] border border-[#E0E2E7] dark:border-[#2B303B] p-5">
-            <p class="text-xs text-[#444746] dark:text-[#9AA0A6]">Menunggu Aktivasi (&gt;3 Hari)</p>
-            <p id="kpi-qr-stale" class="text-2xl font-semibold text-[#D93025] mt-1">0</p>
-          </div>
-          <div class="g-card bg-white dark:bg-[#161920] border border-[#E0E2E7] dark:border-[#2B303B] p-5">
-            <p class="text-xs text-[#444746] dark:text-[#9AA0A6]">Total Scan & Penilaian</p>
-            <p id="kpi-total-scans" class="text-2xl font-semibold text-[#0B57D0] mt-1">0</p>
-          </div>
-        </div>
-
-        <!-- Tab Navigasi Super Admin -->
-        <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="switchAdmTab('generate')" id="tab-generate" class="adm-nav-btn px-4 py-2 rounded-full bg-[#C2E7FF] text-[#001D35] text-xs font-semibold">
-            1. Buat QR Pesanan LYNK & Cetak
-          </button>
-          <button type="button" onclick="switchAdmTab('stores')" id="tab-stores" class="adm-nav-btn px-4 py-2 rounded-full border border-[#C4C7C5] dark:border-[#444746] text-xs font-medium">
-            2. Manajemen Toko & Reset Password
-          </button>
-          <button type="button" onclick="switchAdmTab('settings')" id="tab-settings" class="adm-nav-btn px-4 py-2 rounded-full border border-[#C4C7C5] dark:border-[#444746] text-xs font-medium">
-            3. Pengaturan Sistem
-          </button>
-        </div>
-
-        <!-- TAB 1: BUAT QR KOSONG PER PESANAN LYNK & CETAK AKRILIK -->
-        <section id="panel-generate" class="adm-panel g-card bg-white dark:bg-[#161920] border border-[#E0E2E7] dark:border-[#2B303B] p-6 space-y-5">
-          <div>
-            <h3 class="text-base font-semibold">Buat QR Kosong Setelah Pesanan LYNK.id Masuk</h3>
-            <p class="text-xs text-[#444746] dark:text-[#9AA0A6]">Sistem otomatis membuat kode seri unik & mengikatnya ke Email Pemesan LYNK.id untuk dikirim via email.</p>
-          </div>
-
-          <form onsubmit="handleCreateOrderQr(event)" class="grid sm:grid-cols-4 gap-3 bg-[#F0F4F9] dark:bg-[#1E222B] p-4 rounded-2xl">
-            <div>
-              <label class="block text-[11px] font-semibold mb-1">Email Pemesan LYNK.id *</label>
-              <input type="email" id="gen-lynk-email" required placeholder="customer@email.com"
-                     class="w-full px-3 py-2 rounded-xl border border-[#C4C7C5] dark:border-[#444746] bg-white dark:bg-[#161920] text-xs" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold mb-1">No. Invoice LYNK.id *</label>
-              <input type="text" id="gen-lynk-inv" required placeholder="8817643fca10..."
-                     class="w-full px-3 py-2 rounded-xl border border-[#C4C7C5] dark:border-[#444746] bg-white dark:bg-[#161920] text-xs font-mono uppercase" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold mb-1">Jenis Produk LYNK</label>
-              <select id="gen-pkg-type" class="w-full px-3 py-2 rounded-xl border border-[#C4C7C5] dark:border-[#444746] bg-white dark:bg-[#161920] text-xs">
-                <option value="Stand Akrilik NFC+QR">Stand Akrilik NFC+QR</option>
-                <option value="Stiker NFC+QR">Stiker NFC+QR</option>
-                <option value="File Gambar Cetak Mandiri">File Gambar Cetak Mandiri</option>
-              </select>
-            </div>
-            <div class="flex items-end">
-              <button type="submit" class="w-full py-2 px-4 rounded-full bg-[#0B57D0] text-white text-xs font-semibold">
-                + Generate QR & Siapkan Email
-              </button>
-            </div>
-          </form>
-
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="border-b border-[#E0E2E7] dark:border-[#2B303B] text-[#444746] dark:text-[#9AA0A6]">
-                  <th class="py-3 px-2">Seri QR</th>
-                  <th class="py-3 px-2">Email Pemesan LYNK</th>
-                  <th class="py-3 px-2">Invoice</th>
-                  <th class="py-3 px-2">Status</th>
-                  <th class="py-3 px-2">Usaha Aktif</th>
-                  <th class="py-3 px-2 text-right">Kirim Email & Cetak</th>
-                </tr>
-              </thead>
-              <tbody id="adm-units-tbody" class="divide-y divide-[#E0E2E7] dark:divide-[#2B303B]"></tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- TAB 2: MANAJEMEN TOKO (EDIT PROFIL OWNER & RESET PASSWORD) -->
-        <section id="panel-stores" class="adm-panel hidden g-card bg-white dark:bg-[#161920] border border-[#E0E2E7] dark:border-[#2B303B] p-6 space-y-4">
-          <h3 class="text-base font-semibold">Direktori Toko Terdaftar (Hak Edit Super Admin)</h3>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="border-b border-[#E0E2E7] dark:border-[#2B303B] text-[#444746] dark:text-[#9AA0A6]">
-                  <th class="py-3 px-2">Nama Usaha</th>
-                  <th class="py-3 px-2">Email</th>
-                  <th class="py-3 px-2">WhatsApp</th>
-                  <th class="py-3 px-2">Link Google Review</th>
-                  <th class="py-3 px-2 text-right">Aksi Super Admin</th>
-                </tr>
-              </thead>
-              <tbody id="adm-tenants-tbody" class="divide-y divide-[#E0E2E7] dark:divide-[#2B303B]"></tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- TAB 3: PENGATURAN SISTEM -->
-        <section id="panel-settings" class="adm-panel hidden g-card bg-white dark:bg-[#161920] border border-[#E0E2E7] dark:border-[#2B303B] p-6 space-y-4">
-          <h3 class="text-base font-semibold">Pengaturan Pusat ReviewBoost.id</h3>
-          <form onsubmit="handleSaveSettings(event)" class="grid sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-semibold mb-1">URL Etalase LYNK.id</label>
-              <input type="url" id="set-lynk-url" required class="w-full px-3.5 py-2 rounded-xl border border-[#C4C7C5] dark:border-[#444746] bg-transparent text-xs" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold mb-1">Nomor WhatsApp Super Admin</label>
-              <input type="tel" id="set-admin-wa" required class="w-full px-3.5 py-2 rounded-xl border border-[#C4C7C5] dark:border-[#444746] bg-transparent text-xs" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold mb-1">Email Super Admin</label>
-              <input type="email" id="set-admin-email" required class="w-full px-3.5 py-2 rounded-xl border border-[#C4C7C5] dark:border-[#444746] bg-transparent text-xs" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold mb-1">Password Super Admin</label>
-              <input type="text" id="set-admin-pass" required class="w-full px-3.5 py-2 rounded-xl border border-[#C4C7C5] dark:border-[#444746] bg-transparent text-xs font-mono" />
-            </div>
-            <div class="sm:col-span-2 flex justify-end">
-              <button type="submit" class="px-6 py-2.5 rounded-full bg-[#0B57D0] text-white text-xs font-semibold">Simpan Pengaturan</button>
-            </div>
-          </form>
-        </section>
-      </div>
-    </div>
-  </main>
-
-  <!-- FOOTER PUBLIK -->
-  <footer class="border-t border-[#E0E2E7] dark:border-[#2B303B] py-5 px-4 sm:px-6 text-xs text-[#444746] dark:text-[#9AA0A6]">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-      <p>© 2026 ReviewBoost.id • Smart Google Review Stand</p>
-      <div class="flex items-center gap-4">
-        <button type="button" onclick="contactSuperAdminWa('Halo CS ReviewBoost.id, saya butuh bantuan.')" class="hover:text-[#0B57D0]">
-          WhatsApp Bantuan ↗
-        </button>
-        <a href="?page=portal" class="hover:text-[#0B57D0]">Dashboard Toko</a>
-      </div>
-    </div>
-  </footer>
-
-  <!-- CANVAS CETAK AKRILIK RESOLUSI TINGGI (1200x1200 PX) -->
-  <canvas id="acrylic-print-canvas" width="1200" height="1200" class="hidden"></canvas>
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-[#1F1F1F] text-white text-xs font-medium px-4 py-3 rounded-2xl shadow-lg"></div>
-
-  <script>
-    // =========================================================================
-    // KONFIGURASI SUPABASE
-    // =========================================================================
-    const SUPABASE_URL = 'https://axbbksynrqfsurdpeglr.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_I9jjAg9BVRNWN-1l1fP0yQ_IbdjcshF';
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-    let settings = {
-      lynk_store_url: 'https://lynk.id/rzlhmdproject',
-      admin_whatsapp: '6288971717983',
-      admin_email: 'Rizalhamdi2418@gmail.com',
-      admin_password: '171102'
-    };
-
-    let currentLang = 'id';
-    let activeUnitSerial = null;
-    let activeTenant = null;
-    let currentOwner = null;
-    let currentOwnerUnit = null;
-    let selectedStar = 0;
-    let selectedTags = [];
-    let allUnitsCache = [];
-    let allTenantsCache = [];
-
-    const I18N = {
-      id: {
-        badge_home: 'One-Time Purchase • Terintegrasi LYNK.id & Google Maps',
-        hero_title: 'Portal Aktivasi & Manajemen Stand Google Review.',
-        hero_desc: 'Sudah menerima QR / Stand Akrilik dari LYNK.id? Aktifkan dalam 1 menit atau masuk ke Dashboard Pemilik Usaha untuk memantau ulasan pelanggan.',
-        btn_activate_qr: 'Aktivasi Stand QR',
-        btn_login_owner: 'Login Dashboard Toko',
-        btn_buy_lynk: 'Order di LYNK.id ↗',
-        paused_title: 'Stand Ulasan Sedang Dijeda',
-        paused_desc: 'Pemilik usaha sedang menonaktifkan sementara pengumpulan ulasan pada unit ini.',
-        rate_prompt: 'Bagikan pengalaman Anda di tempat ini',
-        ai_draft_label: '✨ Saran Ulasan Natural (Bisa Diedit):',
-        btn_regenerate: 'Acak Ulang ↻',
-        btn_copy_open_gmaps: 'Salin Ulasan & Buka Google Maps ↗',
-        low_prompt: 'Apa yang bisa kami tingkatkan? Masukan Anda dikirim langsung secara privat ke pemilik usaha.',
-        btn_send_feedback: 'Kirim Masukan',
-        thanks_title: 'Terima kasih atas masukan berharga Anda',
-        thanks_desc: 'Catatan Anda telah tersimpan langsung untuk evaluasi manajemen kami.'
+async function seed() {
+  try { db = JSON.parse(localStorage.getItem('rb4')); } catch {}
+  if (db) return;
+  const s1 = rnd(8), s2 = rnd(8);
+  db = {
+    admin: { email: 'admin@reviewboost.id', salt: s1, hash: await sha(s1 + 'admin-demo') },
+    units: [
+      {
+        token: 'RB-DEMO0001',
+        email: 'kopisenja@gmail.com',
+        invoice: 'LYNK-1001',
+        variant: 'Stand Akrilik',
+        status: 'ACTIVE',
+        store: {
+          name: 'Kopi Senja',
+          category: 'Kafe & Restoran',
+          kw: 'kopi Bandung',
+          maps: 'https://g.page/r/kopi-senja/review',
+          ownerEmail: 'kopisenja@gmail.com',
+          salt: s2,
+          hash: await sha(s2 + '2580')
+        }
       },
-      en: {
-        badge_home: 'One-Time Purchase • Integrated with LYNK.id & Google Maps',
-        hero_title: 'Google Review Stand Activation & Management Portal.',
-        hero_desc: 'Received your QR / Acrylic Stand from LYNK.id? Activate in 1 minute or sign in to the Owner Dashboard to monitor customer feedback.',
-        btn_activate_qr: 'Activate QR Stand',
-        btn_login_owner: 'Store Owner Login',
-        btn_buy_lynk: 'Order on LYNK.id ↗',
-        paused_title: 'Review Stand Temporarily Paused',
-        paused_desc: 'The business owner has temporarily paused review collection on this stand.',
-        rate_prompt: 'Share your experience at this place',
-        ai_draft_label: '✨ Natural Review Suggestion (Editable):',
-        btn_regenerate: 'Regenerate ↻',
-        btn_copy_open_gmaps: 'Copy Review & Open Google Maps ↗',
-        low_prompt: 'What could we improve? Your feedback is sent privately to the business owner.',
-        btn_send_feedback: 'Send Feedback',
-        thanks_title: 'Thank you for your valuable feedback',
-        thanks_desc: 'Your note has been saved directly for management review.'
+      {
+        token: 'RB-DEMO0002',
+        email: 'bengkelmaju@gmail.com',
+        invoice: 'LYNK-1002',
+        variant: 'Stiker NFC+QR',
+        status: 'UNCLAIMED',
+        store: null
       }
+    ],
+    events: [
+      { token: 'RB-DEMO0001', type: 'scan', ts: Date.now() - 86400000 * 2 },
+      { token: 'RB-DEMO0001', type: 'google', rating: 5, ts: Date.now() - 86400000 * 2 },
+      { token: 'RB-DEMO0001', type: 'scan', ts: Date.now() - 3600000 },
+      { token: 'RB-DEMO0001', type: 'private', rating: 2, text: 'Meja luar lama dibersihkan saat ramai.', handled: false, ts: Date.now() - 3000000 }
+    ]
+  };
+  save();
+}
+
+const unit = t => db.units.find(u => u.token === String(t || '').trim().toUpperCase());
+const log = (token, type, extra = {}) => { db.events.push({ token, type, ts: Date.now(), ...extra }); save(); };
+const stats = token => {
+  const e = db.events.filter(x => x.token === token), c = t => e.filter(x => x.type === t).length;
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() - (6 - i));
+    const a = +d, b = a + 86400000, inD = x => x.ts >= a && x.ts < b;
+    return {
+      label: d.toLocaleDateString('id-ID', { weekday: 'short' }),
+      g: e.filter(x => x.type === 'google' && inD(x)).length,
+      p: e.filter(x => x.type === 'private' && inD(x)).length
     };
+  });
+  return {
+    scans: c('scan'),
+    google: c('google'),
+    priv: c('private'),
+    open: e.filter(x => x.type === 'private' && !x.handled).length,
+    days,
+    list: e.filter(x => x.type !== 'scan').sort((a, b) => b.ts - a.ts)
+  };
+};
 
-    function notify(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(window._toastT);
-      window._toastT = setTimeout(() => el.classList.add('hidden'), 4200);
+/* ===== Lapisan 3: Sesi & Autentikasi ===== */
+const DEMO = true; // Ubah ke false untuk produksi
+let S = {
+  session: JSON.parse(sessionStorage.getItem('rbs') || 'null'),
+  token: null,
+  tmpPin: null,
+  rating: 0,
+  view: 'form',
+  sub: {},
+  text: '',
+  price: null,
+  media: [],
+  uploading: false,
+  draft: '',
+  info: false,
+  logged: false,
+  anim: false,
+  rt: null,
+  cname: 'Pelanggan'
+};
+const setSession = s => {
+  S.session = s;
+  try { sessionStorage.setItem('rbs', JSON.stringify(s)); } catch {}
+};
+
+let fails = 0, lockUntil = 0;
+async function login(email, pin) {
+  if (Date.now() < lockUntil) return 'Terlalu banyak percobaan. Coba lagi dalam 1 menit.';
+  email = email.trim().toLowerCase();
+  if (email === db.admin.email && await sha(db.admin.salt + pin) === db.admin.hash) {
+    fails = 0;
+    setSession({ role: 'admin' });
+    return null;
+  }
+  for (const u of db.units) {
+    if (u.store && u.store.ownerEmail === email && await sha(u.store.salt + pin) === u.store.hash) {
+      fails = 0;
+      setSession({ role: 'owner', token: u.token });
+      return null;
     }
+  }
+  if (++fails >= 5) { lockUntil = Date.now() + 60000; fails = 0; }
+  return 'Email atau PIN tidak cocok.';
+}
 
-    function normalizeWa(raw) {
-      const d = (raw || '').replace(/[^0-9]/g, '');
-      return d.startsWith('0') ? '62' + d.slice(1) : d;
-    }
+/* ===== Lapisan 4: Komponen Visual & Generator Ulasan ===== */
+const G = '<svg viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>';
+const qrUrl = text => {
+  const h = document.createElement('div');
+  new QRCode(h, { text, width: 500, height: 500, correctLevel: QRCode.CorrectLevel.M });
+  const c = h.querySelector('canvas');
+  return c ? c.toDataURL() : '';
+};
+const standSvg = (meta, text) => `<svg class="stand" viewBox="0 0 1024 1024" role="img" aria-label="Kartu Google Review"><image href="${CARD}" width="1024" height="1024"/><rect x="582" y="572" width="266" height="266" fill="#fff"/><image id="sQr" href="${qrUrl(text)}" x="594" y="584" width="242" height="242" style="image-rendering:pixelated"/><text id="sMeta" x="512" y="893" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="700" fill="#5F6368">${esc(meta)}</text></svg>`;
+const stand = (name = '', serial = '', text = `${location.origin}${location.pathname}?t=RB-XXXXXXXX#scan`) =>
+  standSvg([name, serial].filter(Boolean).join(' \u00b7 '), text);
 
-    function contactSuperAdminWa(prefill) {
-      window.open(`https://wa.me/${normalizeWa(settings.admin_whatsapp)}?text=${encodeURIComponent(prefill)}`, '_blank');
-    }
+const CATS = {
+  'Kafe & Restoran': { a: ['Makanan', 'Layanan', 'Suasana'], price: true, p: ['menunya enak dan porsinya pas', 'pelayanannya ramah dan cepat', 'suasananya nyaman untuk nongkrong atau bekerja', 'harganya sepadan dengan kualitasnya'] },
+  'Klinik & Kesehatan': { a: ['Tenaga medis', 'Pelayanan', 'Kebersihan'], price: false, p: ['dokternya sabar dan menjelaskan dengan jelas', 'antrean tertib dan pelayanannya cepat', 'ruangannya bersih dan nyaman', 'stafnya ramah dan membantu'] },
+  'Salon & Barbershop': { a: ['Hasil', 'Layanan', 'Kebersihan'], price: false, p: ['hasilnya rapi sesuai permintaan', 'kapsternya ramah dan teliti', 'tempatnya bersih dan nyaman', 'harganya terjangkau'] },
+  'Bengkel & Otomotif': { a: ['Hasil kerja', 'Layanan', 'Harga'], price: false, p: ['pengerjaannya cepat dan rapi', 'mekaniknya jujur dan menjelaskan kerusakan dengan jelas', 'harganya transparan', 'hasil perbaikannya memuaskan'] },
+  'Hotel & Penginapan': { a: ['Kamar', 'Layanan', 'Lokasi'], price: false, p: ['kamarnya bersih dan nyaman', 'stafnya ramah dan sigap', 'lokasinya strategis dan mudah dijangkau', 'fasilitasnya lengkap'] },
+  'Retail & Jasa Lainnya': { a: ['Produk/Jasa', 'Layanan', 'Harga'], price: false, p: ['produknya berkualitas', 'pelayanannya ramah dan membantu', 'harganya bersahabat', 'prosesnya cepat dan mudah'] }
+};
+const LAB = ['Sangat buruk', 'Kurang', 'Biasa saja', 'Sangat bagus', 'Luar biasa'];
+const PRICES = ['Rp 1 – Rp 25 rb', 'Rp 25–50 rb', 'Rp 50–75 rb', 'Rp 75–100 rb', 'Rp 100–125 rb', 'Rp 125–150 rb', 'Rp 150–175 rb'];
 
-    function toggleDarkMode() {
-      const isDark = document.documentElement.classList.toggle('dark');
-      localStorage.setItem('rb_theme', isDark ? 'dark' : 'light');
-      document.getElementById('theme-icon').textContent = isDark ? '☀️' : '🌙';
-    }
+const star = (f, px, anim) => `<svg class="${anim ? 'pulse' : ''}" style="display:block;pointer-events:none" width="${px}" height="${px}" viewBox="0 0 24 24" ${f ? 'fill="#FBBC04"' : 'fill="none" stroke="#5F6368" stroke-width="1.65" stroke-linejoin="round"'}><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27z"/></svg>`;
+const CHECK = '<svg width="64" height="64" viewBox="0 0 52 52"><circle class="ck" cx="26" cy="26" r="24" fill="#E6F4EA" stroke="#188038" stroke-width="2.5"/><path class="ck2" fill="none" stroke="#188038" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="M15.5 26.8l7.1 7.1 14.2-14.6"/></svg>';
+const gm = b => `<div class="gm">${b}</div>`;
 
-    function toggleLanguage() {
-      currentLang = currentLang === 'id' ? 'en' : 'id';
-      document.getElementById('btn-lang').textContent = currentLang.toUpperCase();
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.getAttribute('data-i18n');
-        if (I18N[currentLang][key]) el.textContent = I18N[currentLang][key];
+/* AI Review Generator (Produksi: isi GEMINI_ENDPOINT ke Vercel Serverless Function) */
+const GEMINI_ENDPOINT = '';
+const buildPrompt = (s, r) => `Tulis 1 ulasan Google Maps berbahasa Indonesia yang natural dan jujur (2-3 kalimat, maksimal 280 karakter) untuk "${s.name}", kategori ${s.category || 'usaha'}. Rating ${r} bintang. Sisipkan kata kunci lokal "${s.kw || ''}" secara wajar satu kali. Tanpa emoji dan hashtag, variasikan gaya bahasa.`;
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+
+function localReview(s, r) {
+  const c = CATS[s.category] || CATS['Retail & Jasa Lainnya'], kw = (s.kw || '').trim(), w = kw ? ` untuk ${kw}` : '';
+  const open = r === 5
+    ? [`Sangat puas dengan ${s.name}!`, `${s.name} luar biasa.`, `Pengalaman terbaik di ${s.name}.`]
+    : [`Puas berkunjung ke ${s.name}.`, `${s.name} layak dikunjungi.`, `Pengalaman yang menyenangkan di ${s.name}.`];
+  const mid = shuffle(c.p).slice(0, 2).join(', serta ');
+  const end = [`Recommended${w}, pasti balik lagi!`, `Pilihan tepat${w}. Terima kasih!`, `Sangat direkomendasikan${w}.`, `Akan kembali lagi dan merekomendasikan ke teman.`];
+  return `${pick(open)} ${mid[0].toUpperCase() + mid.slice(1)}. ${pick(end)}`;
+}
+
+async function genReview(s, r) {
+  if (GEMINI_ENDPOINT) {
+    try {
+      const res = await fetch(GEMINI_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt: buildPrompt(s, r) })
       });
+      const j = await res.json();
+      if (j.text) return String(j.text).trim();
+    } catch {}
+  }
+  return localReview(s, r);
+}
+
+const copyText = async t => {
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch {
+    const a = document.createElement('textarea');
+    a.value = t;
+    a.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(a);
+    a.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch {}
+    a.remove();
+    return ok;
+  }
+};
+
+const openUrl = url => {
+  try { if (window.top === window) { location.href = url; return true; } } catch {}
+  const w = window.open(url, '_blank');
+  if (w) { w.opener = null; return true; }
+  return false;
+};
+
+const resetScan = () => {
+  clearTimeout(S.rt);
+  Object.assign(S, { rating: 0, view: 'form', sub: {}, text: '', price: null, media: [], uploading: false, draft: '', info: false, logged: false, anim: false });
+};
+
+const shrink = f => new Promise(res => {
+  const r = new FileReader();
+  r.onload = () => {
+    const i = new Image();
+    i.onload = () => {
+      const k = Math.min(1, 480 / Math.max(i.width, i.height));
+      const c = document.createElement('canvas');
+      c.width = i.width * k;
+      c.height = i.height * k;
+      c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
+      res(c.toDataURL('image/jpeg', .7));
+    };
+    i.onerror = () => res(null);
+    i.src = r.result;
+  };
+  r.onerror = () => res(null);
+  r.readAsDataURL(f);
+});
+
+async function addMedia(files) {
+  S.uploading = true;
+  render();
+  for (const f of [...files].slice(0, 3 - S.media.length)) {
+    const d = f.type.startsWith('image/') && await shrink(f);
+    if (d) S.media.push(d);
+  }
+  S.uploading = false;
+  render();
+}
+
+const locked = t => { try { return Date.now() - (+localStorage.getItem('lk' + t) || 0) < 864e5; } catch { return false; } };
+const lock = t => { try { localStorage.setItem('lk' + t, Date.now()); } catch {} };
+
+const modal = (html) => document.body.insertAdjacentHTML('beforeend', `<div class="modal" id="modal" data-a="closeM"><div class="card" data-a="noop">${html}<button class="btn p w" style="margin-top:12px" data-a="closeM">Tutup</button></div></div>`);
+
+function makePng(token) {
+  const u = unit(token);
+  const meta = [u.store ? u.store.name.toUpperCase() : '', token].filter(Boolean).join(' \u00b7 ');
+  const scanUrl = `${location.origin}${location.pathname}?t=${token}#scan`;
+  const svg = standSvg(meta, scanUrl).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" ');
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 1200;
+    c.getContext('2d').drawImage(img, 0, 0, 1200, 1200);
+    modal(`<img src="${c.toDataURL('image/png')}" alt="Pratinjau stand 1200px"><p class="sub">Tekan lama (HP) atau klik kanan (komputer) pada gambar untuk menyimpan PNG 1200×1200 px.</p>`);
+  };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+/* Validasi Real-Time Form Aktivasi */
+const mark = (i, ok, msg) => {
+  const f = $('#a' + i), h = $('#h' + i);
+  f.classList.toggle('okf', ok === true);
+  f.classList.toggle('badf', ok === false);
+  h.className = 'hlp ' + (ok === true ? 'ok' : ok === false ? 'bad' : '');
+  h.textContent = msg;
+};
+
+function vf(id) {
+  const v = $('#' + id).value.trim(), u = unit($('#a1').value), em = $('#a2').value.trim().toLowerCase();
+  if (id === 'a1') {
+    if (!v) mark(1, null, 'Tertera di kartu stand Anda.');
+    else if (!u) { if (v.length > 7) mark(1, false, 'Kode tidak ditemukan.'); }
+    else mark(1, u.status === 'UNCLAIMED', u.status === 'UNCLAIMED' ? 'Terverifikasi · invoice ' + u.invoice : 'Stand ini sudah aktif.');
+    if (em) vf('a2');
+  }
+  if (id === 'a2') {
+    if (!v) return mark(2, null, 'Harus sama dengan email saat checkout.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return mark(2, false, 'Format email belum valid.');
+    if (u && u.email.toLowerCase() !== v) return mark(2, false, 'Email tidak sama dengan email pembelian.');
+    mark(2, true, u ? 'Cocok dengan email pembelian.' : 'Format email valid.');
+  }
+  if (id === 'a3') v.length >= 3 ? mark(3, true, 'Nama usaha valid.') : mark(3, v ? false : null, v ? 'Minimal 3 karakter.' : 'Tampil di halaman ulasan pelanggan.');
+  if (id === 'a4') okMaps(v) ? mark(4, true, 'Link Google Maps valid. Coba dengan tombol Uji.') : mark(4, v.length > 5 ? false : null, v.length > 5 ? 'Gunakan link resmi Google Maps.' : 'Mendukung g.page, maps.app.goo.gl, google.com/maps.');
+}
+
+const pins = () => [...document.querySelectorAll('.pinb')];
+const pinVal = () => pins().map(b => b.value).join('');
+function pinInput(b) {
+  b.value = b.value.replace(/\D/g, '').slice(-1);
+  const bs = pins(), i = bs.indexOf(b);
+  if (b.value && bs[i + 1]) bs[i + 1].focus();
+  const p = pinVal(), weak = WEAK_PIN_RE.test(p);
+  $('#pm').style.width = p.length * 25 + '%';
+  $('#pm').style.background = p.length < 4 ? 'var(--star)' : weak ? 'var(--warn)' : 'var(--ok)';
+  $('#hp').className = 'hlp' + (p.length === 4 ? (weak ? ' bad' : ' ok') : '');
+  $('#hp').textContent = p.length < 4 ? p.length + '/4 digit' : weak ? 'PIN mudah ditebak, ganti yang lain.' : 'PIN kuat dan siap dipakai.';
+}
+
+const setMeta = () => {
+  $('#sMeta').textContent = ($('#a3').value.trim().toUpperCase() || 'NAMA USAHA ANDA') + ' \u00b7 ' + ($('#a1').value.trim().toUpperCase() || 'RB-XXXXXXXX');
+};
+function drawQr(v) {
+  const tok = v.trim().toUpperCase() || 'RB-XXXXXXXX';
+  $('#sQr').setAttribute('href', qrUrl(`${location.origin}${location.pathname}?t=${tok}#scan`));
+  setMeta();
+}
+
+/* ===== Lapisan 5: Layar Aplikasi ===== */
+const V = {};
+
+V.home = () => `<div class="hero">
+  <div class="stack">
+    <span class="chip">Sekali beli di LYNK.id · tanpa langganan bulanan</span>
+    <h1>Naikkan rating Google Maps usaha Anda dalam 2 ketukan.</h1>
+    <p class="sub" style="font-size:15px">Pelanggan tempelkan HP (NFC) atau scan QR di stand, ketuk bintang, lalu tulis ulasan di Google. Keluhan juga sampai ke Anda untuk segera diperbaiki.</p>
+    <div class="row start">
+      <button class="btn p" data-a="go" data-r="activate">Aktivasi stand saya</button>
+      <button class="btn soft" data-a="go" data-r="login">Masuk dashboard</button>
+      <button class="btn" data-a="go" data-r="scan">Coba layar pelanggan</button>
+    </div>
+    <div class="grid g4">
+      <div class="card step"><b>01 · ORDER</b><span>Pesan stand di LYNK.id, dapat kode unik.</span></div>
+      <div class="card step"><b>02 · AKTIVASI</b><span>Setup mandiri kurang dari 5 menit.</span></div>
+      <div class="card step"><b>03 · PANTAU</b><span>Lihat scan, klik Google, dan keluhan.</span></div>
+    </div>
+  </div>
+  ${stand('', '', `${location.origin}${location.pathname}?t=RB-DEMO0001#scan`)}
+</div>`;
+
+V.scan = () => {
+  const act = db.units.filter(u => u.store), u = unit(S.token) || act[0];
+  if (!u) return gm('<div class="gmc"><h2>Belum ada stand aktif</h2></div>');
+  S.token = u.token;
+  const demo = `<div class="demo gmd">Mode demo — stand: <select id="demoSel" data-a="pick" style="width:auto;padding:3px 8px;font-size:12px">${act.map(x => `<option value="${esc(x.token)}" ${x.token === u.token ? 'selected' : ''}>${esc(x.store.name)}</option>`).join('')}</select> · <a href="#scan" data-a="unlock">ulangi / buka kunci</a></div>`;
+
+  if (u.status === 'PAUSED') return gm(`<div class="gmc"><h2>Stand sedang dijeda</h2><p>Pemilik usaha menonaktifkan penerimaan ulasan untuk sementara. Terima kasih.</p></div>${demo}`);
+  if (u.status !== 'ACTIVE') return gm('<div class="gmc"><h2>Stand belum diaktivasi</h2></div>');
+  if (!sessionStorage.getItem('sc' + u.token)) { log(u.token, 'scan'); try { sessionStorage.setItem('sc' + u.token, '1'); } catch {} }
+
+  const st = u.store, cat = CATS[st.category] || CATS['Retail & Jasa Lainnya'], r = S.rating, anim = S.anim;
+  S.anim = false;
+
+  if (S.view === 'form' && locked(u.token)) {
+    return gm(`<div class="gmc">${CHECK}<h2>Penilaian Anda sudah tercatat</h2><p>Demi keaslian ulasan, satu perangkat hanya dapat mengirim satu penilaian per 24 jam.</p></div>${demo}`);
+  }
+  if (S.view === 'done') {
+    return gm(`<div class="gmc">${CHECK}<h2>Masukan berhasil dikirim</h2><p>Terima kasih telah membagikan pengalaman Anda. Pemilik usaha akan meninjau dan memperbaikinya.</p><div style="display:flex;gap:6px">${[1,2,3,4,5].map(i => star(i <= r, 24)).join('')}</div><button class="gmbtn out" style="max-width:240px;margin-top:12px" data-a="closeDone">Selesai</button></div>${demo}`);
+  }
+  if (S.view === 'redirect') {
+    return gm(`<div class="gmc">${S.draft ? `${CHECK}<h2>Ulasan Anda sudah disiapkan</h2><p>Membuka Google Maps. Di kolom ulasan, tekan lama lalu pilih Tempel.</p>
+      <div class="gmdraft"><div class="gmbdg" id="bdg">✓ Teks ulasan sudah disalin</div><textarea id="draft" class="gmta" rows="5">${esc(S.draft)}</textarea></div>
+      <div class="gmbar" id="bar"><i></i></div>
+      <button class="gmbtn" data-a="openG">Buka Google Review sekarang ↗</button>
+      <button class="gmbtn alt" data-a="regen">Buat ulang ulasan</button>` : '<h2>Menyiapkan ulasan…</h2><p>Sebentar ya.</p>'}</div>${demo}`);
+  }
+
+  const low = r >= 1 && r <= 3;
+  const subline = low ? 'Masukan ini dikirim privat ke pemilik usaha' : `Beri ulasan untuk ${st.name}`;
+  const stars = [1,2,3,4,5].map(n => `<button type="button" class="gmstar" data-a="star" data-v="${n}" aria-label="${n} bintang" aria-pressed="${n <= r}">${star(n <= r, 38, anim && n === r)}</button>`).join('');
+
+  return gm(`<div class="gmh"><button class="gmx" data-a="resetS" aria-label="Tutup"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+  <div class="gmmain">
+    <div class="gmrow">
+      <div class="gmprof">
+        <div class="gmav"><svg viewBox="0 0 40 40" width="100%" height="100%"><rect width="40" height="40" fill="#E8EAED"/><circle cx="20" cy="15" r="7" fill="#5F6368"/><path d="M8 37c0-6.6 5.4-11 12-11s12 4.4 12 11" fill="#5F6368"/></svg></div>
+        <div style="min-width:0">
+          <span id="nmT" class="gmname gmname-edit" data-a="editName" title="Klik untuk mengubah nama">${esc(S.cname)}</span>
+          <input id="cname" class="gmname gmname-input" hidden maxlength="40" value="${esc(S.cname)}">
+          <div class="gmsub">${esc(subline)}</div>
+        </div>
+      </div>
+      <button class="gmi" data-a="info" aria-label="Informasi"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9.5"/><line x1="12" y1="11" x2="12" y2="16.5" stroke-linecap="round"/><circle cx="12" cy="7.75" r="1" fill="currentColor" stroke="none"/></svg></button>
+    </div>
+    ${S.info ? `<div class="gminfo">${low ? 'Masukan Anda dikirim langsung ke pemilik usaha dan tidak ditampilkan di Google.' : 'Pilih bintang 4 atau 5 untuk membuat draf ulasan otomatis ke Google Maps.'}</div>` : ''}
+    <div class="gmstars" role="radiogroup" aria-label="Rating utama">${stars}</div>
+    <div class="gmlab" aria-live="polite">${r ? LAB[r - 1] : 'Pilih bintang untuk memberi rating'}</div>
+    <div class="gmsubs">${cat.a.map(k => `<div><em style="font-style:normal">${esc(k)}</em><span>${[1,2,3,4,5].map(n => `<button type="button" data-a="sub" data-k="${esc(k)}" data-v="${n}" aria-label="${esc(k)} ${n} bintang">${star(n <= (S.sub[k] || 0), 24)}</button>`).join('')}</span></div>`).join('')}</div>
+    <textarea id="exp" class="gmta" rows="3" maxlength="500" placeholder="Ceritakan pengalaman Anda kepada orang lain">${esc(S.text)}</textarea>
+    ${S.media.length ? `<div class="gmthumbs">${S.media.map((m, i) => `<div><img src="${esc(m)}" alt="Foto lampiran"><button type="button" data-a="rmMedia" data-i="${i}" aria-label="Hapus foto">×</button></div>`).join('')}</div>` : ''}
+    <input type="file" id="mediaIn" accept="image/*" multiple hidden>
+    ${S.media.length < 3 ? `<button type="button" class="gmbtn alt" data-a="pickMedia" ${S.uploading ? 'disabled' : ''}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/><path d="M19 3v4M17 5h4"/></svg>${S.uploading ? 'Memproses foto…' : 'Tambahkan foto'}</button>` : ''}
+    ${cat.price ? `<div class="gmcard"><h3>Berapa biaya yang dihabiskan per orang?</h3><div class="gmchips">${PRICES.map(p => `<button type="button" class="${S.price === p ? 'on' : ''}" data-a="price" data-p="${esc(p)}">${esc(p)}</button>`).join('')}</div></div>` : ''}
+  </div>
+  ${low ? `<div class="gmfoot"><button class="gmbtn" data-a="post">Kirim Masukan Privat</button></div>` : ''}${demo}`);
+};
+
+V.activate = () => `<div class="hero">
+  <div class="card narrow" style="max-width:none;margin:0;width:100%">
+    <h1>Aktivasi stand</h1>
+    <p class="sub">Sekitar 3 menit. Setelah selesai Anda langsung masuk dashboard.</p>
+    <div class="demo">Demo: token <b>RB-DEMO0002</b>, email <b>bengkelmaju@gmail.com</b></div>
+    <form data-f="activate">
+      <label for="a1">Kode stand</label>
+      <input id="a1" class="mono" required placeholder="RB-XXXXXXXX" autocomplete="off">
+      <div class="hlp" id="h1">Tertera di kartu stand Anda.</div>
+
+      <label for="a2">Email pembeli di LYNK.id</label>
+      <input id="a2" type="email" required>
+      <div class="hlp" id="h2">Harus sama dengan email saat checkout.</div>
+
+      <label for="a3">Nama usaha</label>
+      <input id="a3" required minlength="3" maxlength="60">
+      <div class="hlp" id="h3">Tampil di halaman ulasan pelanggan.</div>
+
+      <label for="c1">Kategori usaha</label>
+      <select id="c1">${Object.keys(CATS).map(c => `<option>${esc(c)}</option>`).join('')}</select>
+
+      <label for="k1">Kata kunci lokal <span class="sub">(opsional, untuk SEO)</span></label>
+      <input id="k1" maxlength="60" placeholder="contoh: kopi Bandung">
+      <div class="hlp">Dipakai AI saat menyusun teks ulasan.</div>
+
+      <label for="a4" class="row">
+        <span>Link ulasan Google Maps</span>
+        <button type="button" class="btn xs soft" data-a="mapsGuide">Cara ambil link?</button>
+      </label>
+      <div class="row nowrap">
+        <input id="a4" type="url" required placeholder="https://g.page/r/...">
+        <button type="button" class="btn s" data-a="testmaps">Uji ↗</button>
+      </div>
+      <div class="hlp" id="h4">Mendukung g.page, maps.app.goo.gl, google.com/maps.</div>
+
+      <label for="p0" class="row">
+        <span>Buat PIN 4 angka</span>
+        <button type="button" class="btn xs" data-a="pinshow">Tampilkan</button>
+      </label>
+      <div class="pins">${[0,1,2,3].map(i => `<input id="p${i}" class="pinb" type="password" inputmode="numeric" maxlength="1" aria-label="Digit PIN ${i+1}" autocomplete="off">`).join('')}</div>
+      <div class="meter"><i id="pm"></i></div>
+      <div class="hlp" id="hp">Dipakai bersama email untuk masuk dashboard.</div>
+
+      <div class="err" id="e" role="alert"></div>
+      <button class="btn p w">Aktifkan &amp; masuk</button>
+    </form>
+  </div>
+  ${stand('NAMA USAHA ANDA', 'RB-XXXXXXXX')}
+</div>`;
+
+V.login = () => `<div class="card narrow">
+  <h1>Masuk</h1>
+  <p class="sub">Untuk pemilik usaha dan admin.</p>
+  <div class="demo">Demo owner: <b>kopisenja@gmail.com</b> / <b>2580</b><br>Demo admin: <b>admin@reviewboost.id</b> / <b>admin-demo</b></div>
+  <form data-f="login">
+    <label for="l1">Email</label>
+    <input id="l1" type="email" required autocomplete="email">
+    <label for="l2">PIN / kata sandi</label>
+    <input id="l2" type="password" required autocomplete="current-password">
+    <div class="err" id="e"></div>
+    <button class="btn p w">Masuk</button>
+  </form>
+</div>`;
+
+V.owner = () => {
+  const u = unit(S.session.token), s = stats(u.token), max = Math.max(1, ...s.days.map(d => d.g + d.p));
+  const conv = s.scans ? Math.round(s.google / s.scans * 100) : 0;
+  return `<div class="stack">
+    <div class="card row">
+      <div>
+        <h1>${esc(u.store.name)} <span class="pill ${u.status === 'ACTIVE' ? 'ok' : 'warn'}">${u.status === 'ACTIVE' ? 'AKTIF' : 'DIJEDA'}</span></h1>
+        <span class="sub mono">${esc(u.token)}</span>
+      </div>
+      <div class="row">
+        <button class="btn s" data-a="pause">${u.status === 'ACTIVE' ? 'Jeda stand' : 'Aktifkan stand'}</button>
+        <button class="btn s soft" data-a="scanme">Lihat layar pelanggan</button>
+      </div>
+    </div>
+    <div class="grid g4">
+      <div class="card"><div class="sub">Scan</div><div class="num">${s.scans}</div></div>
+      <div class="card"><div class="sub">Klik ke Google</div><div class="num">${s.google}</div><div class="sub">${conv}% dari scan</div></div>
+      <div class="card"><div class="sub">Masukan privat</div><div class="num">${s.priv}</div></div>
+      <div class="card"><div class="sub">Perlu ditindak</div><div class="num" style="color:var(--bad)">${s.open}</div></div>
+    </div>
+    <div class="grid g2">
+      <div class="card stack">
+        <h2>7 hari terakhir</h2>
+        <div class="bars">${s.days.map(d => `<div><span class="pr" title="Google ${d.g}, Privat ${d.p}"><i style="height:${d.g / max * 100}%"></i><u style="height:${d.p / max * 100}%"></u></span>${d.label}</div>`).join('')}</div>
+        <div class="sub"><span style="color:var(--pri)">■</span> Google &nbsp;<span style="color:var(--star)">■</span> Privat</div>
+        <form data-f="maps" class="stack">
+          <label for="m1" style="margin:0">Link ulasan Google</label>
+          <input id="m1" type="url" required value="${esc(u.store.maps)}">
+          <label for="m2" style="margin:0">Kategori usaha</label>
+          <select id="m2">${Object.keys(CATS).map(c => `<option ${c === (u.store.category || 'Retail & Jasa Lainnya') ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+          <label for="m3" style="margin:0">Kata kunci SEO lokal</label>
+          <input id="m3" maxlength="60" placeholder="contoh: kopi Bandung" value="${esc(u.store.kw || '')}">
+          <div class="err" id="e"></div>
+          <button class="btn s p">Simpan pengaturan</button>
+        </form>
+      </div>
+      <div class="card stack">
+        <h2>Masukan &amp; aktivitas</h2>
+        ${s.list.length ? s.list.map(x => `<div class="item ${x.type === 'private' && !x.handled ? 'new' : ''}">
+          <div class="row">
+            <span><b style="color:var(--star)">${'★'.repeat(x.rating || 0)}</b> <span class="pill ${x.type === 'google' ? 'ok' : 'warn'}">${x.type === 'google' ? 'Buka Google' : 'Privat'}</span></span>
+            <span class="sub">${fmt(x.ts)}</span>
+          </div>
+          ${x.type === 'private' ? `
+            <p style="margin:8px 0">${x.name ? '<b>' + esc(x.name) + ':</b> ' : ''}${esc(x.text || '(tanpa teks)')}</p>
+            ${x.aspects && Object.values(x.aspects).some(Boolean) ? `<div class="sub">${Object.entries(x.aspects).filter(e => e[1]).map(e => esc(e[0]) + ': ' + e[1] + '★').join(' · ')}${x.price ? ' · ' + esc(x.price) : ''}</div>` : ''}
+            ${(x.media || []).map(m => `<img class="fb-img" src="${esc(m)}" alt="Foto dari pelanggan">`).join('')}
+            ${x.handled ? '' : `<div style="margin-top:8px"><button class="btn s" data-a="done" data-ts="${x.ts}">Tandai sudah ditindak</button></div>`}
+          ` : ''}
+        </div>`).join('') : '<p class="sub">Belum ada aktivitas.</p>'}
+      </div>
+    </div>
+  </div>`;
+};
+
+V.admin = () => {
+  const n = st => db.units.filter(u => u.status === st).length;
+  return `<div class="stack">
+    <div class="grid g4">
+      <div class="card"><div class="sub">Total stand</div><div class="num">${db.units.length}</div></div>
+      <div class="card"><div class="sub">Aktif</div><div class="num">${n('ACTIVE') + n('PAUSED')}</div></div>
+      <div class="card"><div class="sub">Belum aktivasi</div><div class="num">${n('UNCLAIMED')}</div></div>
+    </div>
+    <div class="card">
+      <h2>Buat stand baru</h2>
+      <form data-f="newunit" class="row end">
+        <div style="flex:1;min-width:180px"><label for="n1">Email pembeli</label><input id="n1" type="email" required></div>
+        <div style="flex:1;min-width:120px"><label for="n2">Invoice</label><input id="n2" required placeholder="LYNK-XXXX"></div>
+        <div><label for="n3">Varian</label><select id="n3"><option>Stand Akrilik</option><option>Stiker NFC+QR</option></select></div>
+        <button class="btn p">Buat token</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2>Daftar stand</h2>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Token</th><th>Email</th><th>Usaha</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            ${db.units.map(u => `<tr>
+              <td class="mono">${esc(u.token)}</td>
+              <td>${esc(u.email)}<br><span class="sub">${esc(u.invoice)} · ${esc(u.variant)}</span></td>
+              <td>${u.store ? esc(u.store.name) : '-'}</td>
+              <td><span class="pill ${u.status === 'UNCLAIMED' ? 'warn' : 'ok'}">${u.status}</span></td>
+              <td style="white-space:nowrap">
+                <button class="btn s" data-a="qr" data-t="${esc(u.token)}">QR</button>
+                ${u.store ? `<button class="btn s" data-a="reset" data-t="${esc(u.token)}">Reset PIN</button>` : ''}
+              </td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+      ${S.tmpPin ? `<div class="demo" style="margin-top:12px">PIN sementara untuk ${esc(S.tmpPin.name)}: <b class="mono">${S.tmpPin.pin}</b> — kirim ke pemilik, tampil sekali saja.</div>` : ''}
+      <div id="qrBox" style="margin-top:14px"></div>
+    </div>
+  </div>`;
+};
+
+/* ===== Lapisan 6: Router & Event Handlers ===== */
+const ROUTES = ['home', 'scan', 'activate', 'login', 'owner', 'admin'];
+const guard = r => (r === 'owner' && S.session?.role !== 'owner') || (r === 'admin' && S.session?.role !== 'admin') ? 'login' : r;
+
+function render() {
+  // Deep-link dukungan dari QR / NFC (?t=RB-XXXX atau #scan/RB-XXXX)
+  const params = new URLSearchParams(location.search);
+  const urlToken = params.get('t') || location.hash.split('/')[1];
+  if (urlToken && unit(urlToken)) {
+    if (S.token !== urlToken.toUpperCase()) {
+      S.token = urlToken.toUpperCase();
+      resetScan();
     }
-
-    // Pemisahan Menu Navbar Sesuai Role (Publik vs Owner vs Super Admin)
-    function renderRoleNavbar(role) {
-      const box = document.getElementById('nav-role-links');
-      const sub = document.getElementById('nav-role-subtitle');
-      box.innerHTML = '';
-
-      if (role === 'admin') {
-        sub.textContent = 'Super Admin Console';
-        box.innerHTML = `
-          <span class="px-3 py-1 rounded-full bg-[#E8F0FE] text-[#0B57D0] text-xs font-semibold">Super Admin</span>
-          <a href="?page=portal" class="px-3 py-1.5 rounded-full text-xs hover:bg-[#F0F4F9] dark:hover:bg-[#232730]">Portal Owner</a>
-        `;
-      } else if (role === 'owner') {
-        sub.textContent = 'Admin Customer (Owner)';
-        box.innerHTML = `
-          <span class="px-3 py-1 rounded-full bg-[#C2E7FF] text-[#001D35] text-xs font-semibold">Owner Portal</span>
-        `;
-      } else {
-        sub.textContent = 'Smart Google Review Platform';
-        box.innerHTML = `
-          <button type="button" onclick="promptOpenActivation()" class="px-3.5 py-1.5 rounded-full text-xs font-medium hover:bg-[#F0F4F9] dark:hover:bg-[#232730]">Aktivasi QR</button>
-          <a href="?page=portal" class="px-3.5 py-1.5 rounded-full text-xs font-medium hover:bg-[#F0F4F9] dark:hover:bg-[#232730]">Login Toko</a>
-        `;
-      }
+    if (!location.hash.startsWith('#scan')) {
+      history.replaceState(null, '', `${location.pathname}?t=${S.token}#scan`);
     }
+  }
 
-    window.addEventListener('DOMContentLoaded', async () => {
-      if (localStorage.getItem('rb_theme') === 'dark') {
-        document.documentElement.classList.add('dark');
-        document.getElementById('theme-icon').textContent = '☀️';
-      }
+  let r = location.hash.slice(1).split('/')[0];
+  if (!ROUTES.includes(r)) r = 'home';
+  r = guard(r);
 
-      try {
-        const { data } = await db.from('app_settings').select('*').eq('id', 1).single();
-        if (data) {
-          settings = data;
-          document.getElementById('link-lynk-home').href = settings.lynk_store_url;
-        }
-      } catch {}
+  $('#app').innerHTML = V[r]();
+  S.tmpPin = null;
+  document.body.classList.toggle('nodemo', !DEMO);
+  document.body.classList.toggle('bare', r === 'scan');
+  $('#logoG').innerHTML = G;
 
-      const params = new URLSearchParams(window.location.search);
-      const unitParam = params.get('unit');
-      const pageParam = params.get('page');
+  const ss = S.session;
+  $('#nav').innerHTML = ss
+    ? `<button class="btn s" data-a="go" data-r="${ss.role}">Dashboard</button><button class="btn s" data-a="logout">Keluar</button>`
+    : `<button class="btn s" data-a="go" data-r="activate">Aktivasi</button><button class="btn s p" data-a="go" data-r="login">Masuk</button>`;
 
-      if (pageParam === 'admin') {
-        renderRoleNavbar('admin');
-        document.getElementById('view-admin').classList.remove('hidden');
-        if (sessionStorage.getItem('rb_superadmin_auth') === '1') {
-          document.getElementById('admin-login-card').classList.add('hidden');
-          document.getElementById('admin-workspace').classList.remove('hidden');
-          loadSuperAdminData();
-        }
-        return;
-      }
+  if (r !== render.last) window.scrollTo(0, 0);
+  render.last = r;
+}
 
-      if (pageParam === 'portal') {
-        renderRoleNavbar('owner');
-        document.getElementById('view-portal').classList.remove('hidden');
-        return;
-      }
+const go = r => {
+  if (r !== 'scan' && location.search) history.replaceState(null, '', location.pathname + '#' + r);
+  if (location.hash === '#' + r) render();
+  else location.hash = r;
+};
+window.addEventListener('hashchange', render);
 
-      if (unitParam) {
-        activeUnitSerial = unitParam.trim().toUpperCase();
-        await handleUniversalUnitEntry(activeUnitSerial);
-        return;
-      }
+const A = {
+  go: el => go(el.dataset.r),
+  logout: () => { setSession(null); go('home'); },
+  star: async el => {
+    const v = +el.dataset.v, u = unit(S.token);
+    clearTimeout(S.rt);
+    S.rating = v;
+    S.anim = true;
+    if (v <= 3) { S.view = 'form'; return render(); }
 
-      // Default: Portal Gerbang Cepat (/)
-      renderRoleNavbar('public');
-      document.getElementById('view-home').classList.remove('hidden');
-      setTimeout(() => {
-        const qrEl = document.getElementById('home-mockup-qr');
-        if (qrEl && window.QRCode) {
-          new QRCode(qrEl, { text: window.location.origin, width: 56, height: 56 });
-        }
-      }, 100);
+    S.view = 'redirect';
+    S.draft = '';
+    S.logged = false;
+    render();
+
+    const generated = await genReview(u.store, v);
+    if (S.view !== 'redirect' || S.rating !== v) return; // Cegah race condition jika user ganti bintang
+
+    S.draft = generated;
+    render();
+    copyText(S.draft).then(ok => {
+      if (!ok && $('#bdg')) $('#bdg').textContent = 'Salin otomatis gagal. Tekan tombol di bawah, lalu tempel di Google.';
     });
-
-    function promptOpenActivation() {
-      const code = prompt('Masukkan Kode Seri Stand QR Anda (contoh: RB-2026-001):');
-      if (code && code.trim()) {
-        window.location.href = `?unit=${encodeURIComponent(code.trim().toUpperCase())}`;
-      }
+    S.rt = setTimeout(A.openG, 4000);
+  },
+  regen: async () => {
+    clearTimeout(S.rt);
+    const u = unit(S.token), currentRating = S.rating;
+    const generated = await genReview(u.store, currentRating);
+    if (S.view !== 'redirect' || S.rating !== currentRating) return;
+    S.draft = generated;
+    render();
+    copyText(S.draft);
+    S.rt = setTimeout(A.openG, 4000);
+  },
+  openG: () => {
+    clearTimeout(S.rt);
+    const u = unit(S.token);
+    if (!u || S.view !== 'redirect') return;
+    copyText(S.draft);
+    if (!S.logged) {
+      log(u.token, 'google', { rating: S.rating, text: S.draft });
+      lock(u.token);
+      S.logged = true;
     }
-
-    // =========================================================================
-    // PINTU MASUK UNIVERSAL (?unit=KODE-SERI)
-    // =========================================================================
-    async function handleUniversalUnitEntry(serial) {
-      const { data: unit, error } = await db
-        .from('qr_units')
-        .select('*, tenants(*)')
-        .eq('serial', serial)
-        .single();
-
-      if (error || !unit) {
-        notify(`Kode Seri ${serial} tidak terdaftar.`);
-        renderRoleNavbar('public');
-        document.getElementById('view-home').classList.remove('hidden');
-        return;
-      }
-
-      // 1. Jika QR Kosong (ASSIGNED) -> Tampilkan Halaman Aktivasi Mandiri Bersebelahan Mockup
-      if (unit.status === 'ASSIGNED' || !unit.tenants) {
-        renderRoleNavbar('public');
-        document.getElementById('view-activate').classList.remove('hidden');
-        document.getElementById('act-serial-badge').textContent = `UNIT: ${serial}`;
-        document.getElementById('live-mockup-serial').textContent = `SERIAL: ${serial}`;
-        setTimeout(() => {
-          const qrBox = document.getElementById('act-mockup-qr');
-          if (qrBox && window.QRCode) {
-            new QRCode(qrBox, { text: `${window.location.origin}${window.location.pathname}?unit=${serial}`, width: 56, height: 56 });
-          }
-        }, 100);
-        return;
-      }
-
-      // 2. Jika QR Sudah Aktif -> Tampilkan Halaman Rating Pelanggan
-      renderRoleNavbar('public');
-      document.getElementById('view-rating').classList.remove('hidden');
-
-      if (unit.status === 'PAUSED' || unit.status === 'SUSPENDED') {
-        document.getElementById('rating-paused-card').classList.remove('hidden');
-        return;
-      }
-
-      activeTenant = unit.tenants;
-      document.getElementById('rating-active-card').classList.remove('hidden');
-      document.getElementById('rate-biz-title').textContent = activeTenant.business_name;
-      document.getElementById('rate-biz-cat').textContent = activeTenant.category;
-
-      // Tambah hitungan scan
-      db.from('qr_units').update({ scan_count: (unit.scan_count || 0) + 1 }).eq('serial', serial);
-    }
-
-    function syncLiveMockup() {
-      const val = document.getElementById('act-biz-name').value.trim();
-      document.getElementById('live-mockup-biz').textContent = val ? val.toUpperCase() : 'NAMA USAHA ANDA';
-    }
-
-    function toggleMapsHelper() {
-      document.getElementById('maps-helper-box').classList.toggle('hidden');
-    }
-
-    function convertPlaceIdToReviewLink() {
-      const pid = document.getElementById('place-id-input').value.trim();
-      if (!pid) return notify('Masukkan Google Place ID terlebih dahulu.');
-      document.getElementById('act-gmaps').value = `https://search.google.com/local/writereview?placeid=${encodeURIComponent(pid)}`;
-      notify('Link Google Review langsung berhasil dibuat!');
-    }
-
-    async function handleCustomerActivation(e) {
-      e.preventDefault();
-      const btn = document.getElementById('btn-submit-act');
-      btn.disabled = true;
-      btn.textContent = 'Memverifikasi Email LYNK.id...';
-
-      const bizName = document.getElementById('act-biz-name').value.trim();
-      const category = document.getElementById('act-category').value;
-      const wa = normalizeWa(document.getElementById('act-wa').value.trim());
-      const email = document.getElementById('act-email').value.trim().toLowerCase();
-      const gmaps = document.getElementById('act-gmaps').value.trim();
-      const pass = document.getElementById('act-password').value;
-
-      try {
-        const { data: unit } = await db.from('qr_units').select('*').eq('serial', activeUnitSerial).single();
-        if (!unit) throw new Error('Unit QR tidak ditemukan.');
-        if (unit.status === 'ACTIVE') throw new Error('Unit QR ini sudah pernah diaktifkan.');
-
-        // Validasi ketat: Harus sesuai dengan email pesanan LYNK yang didaftarkan Super Admin
-        if (unit.assigned_email.trim().toLowerCase() !== email) {
-          throw new Error('Email tidak sesuai dengan email pemesan LYNK.id untuk QR ini. Hubungi Super Admin via WhatsApp jika salah input saat checkout.');
-        }
-
-        const { data: tenant, error: tenErr } = await db
-          .from('tenants')
-          .upsert({
-            business_name: bizName,
-            category,
-            whatsapp: wa,
-            email,
-            gmaps_url: gmaps,
-            dashboard_password: pass
-          }, { onConflict: 'email' })
-          .select()
-          .single();
-
-        if (tenErr) throw new Error(tenErr.message);
-
-        const { error: updErr } = await db
-          .from('qr_units')
-          .update({
-            status: 'ACTIVE',
-            tenant_id: tenant.id,
-            activated_at: new Date().toISOString()
-          })
-          .eq('serial', activeUnitSerial);
-
-        if (updErr) throw new Error(updErr.message);
-
-        document.getElementById('post-activate-modal').classList.remove('hidden');
-      } catch (err) {
-        notify(err.message);
-        btn.disabled = false;
-        btn.textContent = 'Aktifkan QR Sekarang';
-      }
-    }
-
-    // =========================================================================
-    // HALAMAN RATING PELANGGAN (ANTI-SPAM 24 JAM + AI REVIEW + PRIVAT DB)
-    // =========================================================================
-    function isSpamBlocked(serial) {
-      const last = localStorage.getItem(`rb_rated_${serial}`);
-      if (!last) return false;
-      return (Date.now() - parseInt(last, 10)) < 24 * 60 * 60 * 1000;
-    }
-
-    function onCustomerStarClick(star) {
-      if (isSpamBlocked(activeUnitSerial)) {
-        document.getElementById('spam-lock-notice').classList.remove('hidden');
-        return;
-      }
-
-      selectedStar = star;
-      const labelsId = ['', 'Sangat Kecewa', 'Kurang Memuaskan', 'Cukup Baik', 'Memuaskan', 'Sangat Memuaskan'];
-      const labelsEn = ['', 'Very Dissatisfied', 'Dissatisfied', 'Good', 'Satisfied', 'Very Satisfied'];
-      document.getElementById('rate-star-label').textContent = currentLang === 'en' ? labelsEn[star] : labelsId[star];
-
-      document.querySelectorAll('.rate-star').forEach((el, idx) => {
-        el.classList.toggle('text-[#F9AB00]', idx < star);
-        el.classList.toggle('text-[#DADCE0]', idx >= star);
-        el.classList.toggle('dark:text-[#3C4043]', idx >= star);
-      });
-
-      if (star >= 4) {
-        document.getElementById('high-rating-panel').classList.remove('hidden');
-        document.getElementById('low-rating-panel').classList.add('hidden');
-        generateNaturalReview();
-      } else {
-        document.getElementById('low-rating-panel').classList.remove('hidden');
-        document.getElementById('high-rating-panel').classList.add('hidden');
-      }
-    }
-
-    async function generateNaturalReview() {
-      const box = document.getElementById('ai-review-text');
-      box.value = currentLang === 'en' ? 'Crafting natural review...' : 'Menyusun saran ulasan natural...';
-
-      try {
-        const res = await fetch('/api/gemini', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            task: 'review_writer',
-            businessName: activeTenant.business_name,
-            category: activeTenant.category,
-            rating: selectedStar,
-            lang: currentLang
-          })
-        });
-        const data = await res.json();
-        if (!res.ok || !data.text) throw new Error();
-        box.value = data.text;
-      } catch {
-        box.value = currentLang === 'en'
-          ? `Had a great visit at ${activeTenant.business_name}. Friendly service and comfortable atmosphere, definitely worth coming back.`
-          : `Pengalaman yang menyenangkan saat berkunjung ke ${activeTenant.business_name}. Pelayanannya ramah dan suasananya nyaman, bakal balik lagi ke sini.`;
-      }
-    }
-
-    async function copyAndOpenGoogleMaps() {
-      const text = document.getElementById('ai-review-text').value.trim();
-      try { await navigator.clipboard.writeText(text); } catch {}
-
-      await db.from('feedbacks').insert({
-        tenant_id: activeTenant.id,
-        serial: activeUnitSerial,
-        rating: selectedStar,
-        category_tag: 'Google Review Redirect',
-        message: text
-      });
-
-      localStorage.setItem(`rb_rated_${activeUnitSerial}`, String(Date.now()));
-      notify('Ulasan tersalin! Membuka Google Maps...');
-      setTimeout(() => { window.location.href = activeTenant.gmaps_url; }, 600);
-    }
-
-    function toggleFeedbackTag(btn, tag) {
-      if (selectedTags.includes(tag)) {
-        selectedTags = selectedTags.filter(t => t !== tag);
-        btn.classList.remove('bg-[#0B57D0]', 'text-white', 'border-[#0B57D0]');
-      } else {
-        selectedTags.push(tag);
-        btn.classList.add('bg-[#0B57D0]', 'text-white', 'border-[#0B57D0]');
-      }
-    }
-
-    async function submitPrivateFeedbackDb() {
-      const msg = document.getElementById('private-feedback-msg').value.trim();
-      if (!msg && selectedTags.length === 0) {
-        return notify('Pilih kategori atau tuliskan masukan Anda.');
-      }
-
-      const btn = document.getElementById('btn-submit-private');
-      btn.disabled = true;
-
-      await db.from('feedbacks').insert({
-        tenant_id: activeTenant.id,
-        serial: activeUnitSerial,
-        rating: selectedStar,
-        category_tag: selectedTags.join(', ') || 'Umum',
-        message: msg || '-'
-      });
-
-      localStorage.setItem(`rb_rated_${activeUnitSerial}`, String(Date.now()));
-      document.getElementById('low-rating-panel').classList.add('hidden');
-      document.getElementById('low-rating-thanks').classList.remove('hidden');
-    }
-
-    // =========================================================================
-    // DASHBOARD OWNER / ADMIN CUSTOMER (?page=portal)
-    // =========================================================================
-    async function handleOwnerLogin(e) {
-      e.preventDefault();
-      const email = document.getElementById('own-login-email').value.trim().toLowerCase();
-      const pass = document.getElementById('own-login-pass').value;
-
-      const { data: tenant, error } = await db
-        .from('tenants')
-        .select('*')
-        .eq('email', email)
-        .eq('dashboard_password', pass)
-        .single();
-
-      if (error || !tenant) return notify('Email atau password salah.');
-
-      currentOwner = tenant;
-      document.getElementById('owner-login-card').classList.add('hidden');
-      document.getElementById('owner-workspace').classList.remove('hidden');
-      await loadOwnerDashboardData();
-    }
-
-    function logoutOwner() {
-      currentOwner = null;
-      document.getElementById('owner-workspace').classList.add('hidden');
-      document.getElementById('owner-login-card').classList.remove('hidden');
-    }
-
-    async function loadOwnerDashboardData() {
-      document.getElementById('own-biz-header').textContent = currentOwner.business_name;
-
-      const { data: units } = await db.from('qr_units').select('*').eq('tenant_id', currentOwner.id).limit(1);
-      currentOwnerUnit = units?.[0] || null;
-
-      if (currentOwnerUnit) {
-        document.getElementById('own-unit-serial').textContent = `${currentOwnerUnit.serial} (${currentOwnerUnit.status})`;
-        const pauseBtn = document.getElementById('btn-toggle-pause');
-        pauseBtn.textContent = currentOwnerUnit.status === 'PAUSED'
-          ? '▶ Aktifkan Kembali Stand'
-          : '⏸ Jeda Sementara Stand';
-      }
-
-      const { data: feedbacks } = await db
-        .from('feedbacks')
-        .select('*')
-        .eq('tenant_id', currentOwner.id)
-        .order('created_at', { ascending: false });
-
-      const list = feedbacks || [];
-      window._ownerFeedbacks = list;
-      document.getElementById('own-stat-total').textContent = list.length;
-      document.getElementById('own-stat-high').textContent = list.filter(f => f.rating >= 4).length;
-      document.getElementById('own-stat-low').textContent = list.filter(f => f.rating <= 3).length;
-
-      document.getElementById('own-feedback-list').innerHTML = list.length
-        ? list.map(f => `
-            <div class="p-4 rounded-2xl bg-[#F0F4F9] dark:bg-[#1E222B] space-y-1 text-xs">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-[#F9AB00]">${'★'.repeat(f.rating)} <span class="text-[#444746] dark:text-[#9AA0A6] font-normal">(${f.category_tag || 'Umum'})</span></span>
-                <span class="text-[11px] text-[#444746] dark:text-[#9AA0A6]">${new Date(f.created_at).toLocaleString('id-ID')}</span>
-              </div>
-              <p class="pt-1">${f.message || '-'}</p>
-            </div>
-          `).join('')
-        : '<p class="text-xs text-[#444746] dark:text-[#9AA0A6] text-center py-6">Belum ada riwayat penilaian pelanggan.</p>';
-    }
-
-    async function toggleOwnerUnitPause() {
-      if (!currentOwnerUnit) return;
-      const nextStatus = currentOwnerUnit.status === 'PAUSED' ? 'ACTIVE' : 'PAUSED';
-      await db.from('qr_units').update({ status: nextStatus }).eq('serial', currentOwnerUnit.serial);
-      notify(`Status stand diubah menjadi ${nextStatus}.`);
-      loadOwnerDashboardData();
-    }
-
-    function exportOwnerCsv() {
-      const rows = [['Tanggal', 'Rating', 'Kategori', 'Pesan']];
-      (window._ownerFeedbacks || []).forEach(f => {
-        rows.push([new Date(f.created_at).toISOString(), f.rating, f.category_tag || '', (f.message || '').replace(/"/g, '""')]);
-      });
-      downloadCsvFile(`Laporan-${currentOwner.business_name}.csv`, rows);
-    }
-
-    // =========================================================================
-    // KONSOL SUPER ADMIN (?page=admin)
-    // =========================================================================
-    function handleSuperAdminLogin(e) {
-      e.preventDefault();
-      const email = document.getElementById('adm-login-email').value.trim();
-      const pass = document.getElementById('adm-login-pass').value.trim();
-
-      if (email.toLowerCase() === settings.admin_email.toLowerCase() && pass === settings.admin_password) {
-        sessionStorage.setItem('rb_superadmin_auth', '1');
-        document.getElementById('admin-login-card').classList.add('hidden');
-        document.getElementById('admin-workspace').classList.remove('hidden');
-        loadSuperAdminData();
-      } else {
-        notify('Email atau password Super Admin salah.');
-      }
-    }
-
-    function logoutSuperAdmin() {
-      sessionStorage.removeItem('rb_superadmin_auth');
-      document.getElementById('admin-workspace').classList.add('hidden');
-      document.getElementById('admin-login-card').classList.remove('hidden');
-    }
-
-    function switchAdmTab(tab) {
-      document.querySelectorAll('.adm-panel').forEach(p => p.classList.add('hidden'));
-      document.getElementById(`panel-${tab}`).classList.remove('hidden');
-      document.querySelectorAll('.adm-nav-btn').forEach(b => {
-        b.classList.remove('bg-[#C2E7FF]', 'text-[#001D35]', 'font-semibold');
-        b.classList.add('border', 'border-[#C4C7C5]', 'dark:border-[#444746]');
-      });
-      const active = document.getElementById(`tab-${tab}`);
-      active.classList.add('bg-[#C2E7FF]', 'text-[#001D35]', 'font-semibold');
-      active.classList.remove('border');
-    }
-
-    async function loadSuperAdminData() {
-      document.getElementById('set-lynk-url').value = settings.lynk_store_url;
-      document.getElementById('set-admin-wa').value = settings.admin_whatsapp;
-      document.getElementById('set-admin-email').value = settings.admin_email;
-      document.getElementById('set-admin-pass').value = settings.admin_password;
-
-      const [{ data: units }, { data: tenants }, { data: feedbacks }] = await Promise.all([
-        db.from('qr_units').select('*, tenants(business_name)').order('created_at', { ascending: false }),
-        db.from('tenants').select('*').order('created_at', { ascending: false }),
-        db.from('feedbacks').select('id')
-      ]);
-
-      allUnitsCache = units || [];
-      allTenantsCache = tenants || [];
-
-      const activeUnits = allUnitsCache.filter(u => u.status === 'ACTIVE');
-      const threeDaysMs = 3 * 24 * 60 * 60 * 1000;
-      const staleUnits = allUnitsCache.filter(u => u.status === 'ASSIGNED' && (Date.now() - new Date(u.created_at).getTime()) > threeDaysMs);
-      const totalScans = allUnitsCache.reduce((s, u) => s + (u.scan_count || 0), 0);
-
-      document.getElementById('kpi-qr-total').textContent = allUnitsCache.length;
-      document.getElementById('kpi-qr-active').textContent = activeUnits.length;
-      document.getElementById('kpi-qr-stale').textContent = staleUnits.length;
-      document.getElementById('kpi-total-scans').textContent = totalScans;
-      document.getElementById('adm-notif-badge').textContent = `${activeUnits.length} Unit Aktif • ${(feedbacks || []).length} Ulasan`;
-
-      // Render Tabel QR
-      document.getElementById('adm-units-tbody').innerHTML = allUnitsCache.map(u => {
-        const scanUrl = `${window.location.origin}${window.location.pathname}?unit=${u.serial}`;
-        const mailSubject = encodeURIComponent(`Stand QR Google Review Anda (${u.serial}) - ReviewBoost.id`);
-        const mailBody = encodeURIComponent(`Halo,\n\nTerima kasih atas pesanan Anda di LYNK.id (Invoice: ${u.lynk_order_ref}).\nBerikut link aktivasi Stand QR Anda:\n${scanUrl}\n\nSilakan scan QR atau buka link di atas menggunakan email ${u.assigned_email} untuk mengaktifkan stand Anda.\n\nSalam,\nReviewBoost.id`);
-
-        return `
-          <tr>
-            <td class="py-3 px-2 font-mono font-bold">${u.serial}</td>
-            <td class="py-3 px-2">${u.assigned_email}</td>
-            <td class="py-3 px-2 font-mono">${u.lynk_order_ref}</td>
-            <td class="py-3 px-2 font-semibold">${u.status}</td>
-            <td class="py-3 px-2">${u.tenants ? u.tenants.business_name : '<span class="text-[#444746]">Belum aktivasi</span>'}</td>
-            <td class="py-3 px-2 text-right space-x-1.5">
-              <a href="mailto:${u.assigned_email}?subject=${mailSubject}&body=${mailBody}"
-                 class="inline-block px-3 py-1 rounded-full bg-[#E8F0FE] text-[#0B57D0] font-semibold">
-                Kirim Email ✉
-              </a>
-              <button type="button" onclick="downloadAcrylicPng('${u.serial}', '${u.tenants ? u.tenants.business_name.replace(/'/g, "\\'") : ''}')"
-                      class="px-3 py-1 rounded-full bg-[#C2E7FF] text-[#001D35] font-semibold">
-                PNG Cetak
-              </button>
-            </td>
-          </tr>
-        `;
-      }).join('') || '<tr><td colspan="6" class="py-5 text-center text-[#444746]">Belum ada pesanan QR dibuat.</td></tr>';
-
-      // Render Tabel Toko (Edit & Reset Password oleh Super Admin)
-      document.getElementById('adm-tenants-tbody').innerHTML = allTenantsCache.map(t => `
-        <tr>
-          <td class="py-3 px-2 font-semibold">${t.business_name}</td>
-          <td class="py-3 px-2">${t.email}</td>
-          <td class="py-3 px-2 font-mono">${t.whatsapp}</td>
-          <td class="py-3 px-2 max-w-[180px] truncate"><a href="${t.gmaps_url}" target="_blank" class="text-[#0B57D0] hover:underline">${t.gmaps_url}</a></td>
-          <td class="py-3 px-2 text-right space-x-1.5">
-            <button type="button" onclick="adminEditTenant('${t.id}')" class="px-3 py-1 rounded-full border border-[#C4C7C5] font-semibold">
-              Edit Data
-            </button>
-            <button type="button" onclick="adminResetTenantPass('${t.id}', '${t.business_name.replace(/'/g, "\\'")}')" class="px-3 py-1 rounded-full bg-[#FEF7E0] text-[#B06000] font-semibold">
-              Reset Password
-            </button>
-          </td>
-        </tr>
-      `).join('') || '<tr><td colspan="5" class="py-5 text-center text-[#444746]">Belum ada toko aktif.</td></tr>';
-    }
-
-    async function handleCreateOrderQr(e) {
-      e.preventDefault();
-      const email = document.getElementById('gen-lynk-email').value.trim().toLowerCase();
-      const inv = document.getElementById('gen-lynk-inv').value.trim().toUpperCase();
-      const pkg = document.getElementById('gen-pkg-type').value;
-      const serial = `RB-${new Date().getFullYear()}-${String(Math.floor(1000 + Math.random() * 9000))}`;
-
-      const { error } = await db.from('qr_units').insert({
-        serial,
-        status: 'ASSIGNED',
-        assigned_email: email,
-        lynk_order_ref: inv,
-        package_type: pkg
-      });
-
-      if (error) return notify('Gagal membuat QR: ' + error.message);
-
-      e.target.reset();
-      notify(`QR ${serial} berhasil dibuat untuk ${email}!`);
-      loadSuperAdminData();
-    }
-
-    async function adminEditTenant(tenantId) {
-      const t = allTenantsCache.find(x => x.id === tenantId);
-      if (!t) return;
-      const newName = prompt('Nama Usaha:', t.business_name);
-      if (!newName) return;
-      const newWa = prompt('Nomor WhatsApp:', t.whatsapp);
-      const newGmaps = prompt('Link Google Review:', t.gmaps_url);
-
-      await db.from('tenants').update({
-        business_name: newName.trim(),
-        whatsapp: normalizeWa(newWa || t.whatsapp),
-        gmaps_url: (newGmaps || t.gmaps_url).trim()
-      }).eq('id', tenantId);
-
-      notify('Data toko diperbarui.');
-      loadSuperAdminData();
-    }
-
-    async function adminResetTenantPass(tenantId, bizName) {
-      const newPass = prompt(`Masukkan Password Dashboard baru untuk ${bizName}:`, '123456');
-      if (!newPass || newPass.length < 4) return;
-      await db.from('tenants').update({ dashboard_password: newPass.trim() }).eq('id', tenantId);
-      notify(`Password baru untuk ${bizName}: ${newPass.trim()}`);
-    }
-
-    async function handleSaveSettings(e) {
-      e.preventDefault();
-      const updated = {
-        lynk_store_url: document.getElementById('set-lynk-url').value.trim(),
-        admin_whatsapp: normalizeWa(document.getElementById('set-admin-wa').value.trim()),
-        admin_email: document.getElementById('set-admin-email').value.trim(),
-        admin_password: document.getElementById('set-admin-pass').value.trim()
-      };
-      const { data, error } = await db.from('app_settings').update(updated).eq('id', 1).select().single();
-      if (error) return notify('Gagal menyimpan: ' + error.message);
-      settings = data;
-      notify('Pengaturan sistem berhasil disimpan.');
-    }
-
-    function exportSuperAdminCsv() {
-      const rows = [['Kode Seri', 'Email LYNK', 'Invoice', 'Status', 'Total Scan', 'Usaha Aktif']];
-      allUnitsCache.forEach(u => {
-        rows.push([u.serial, u.assigned_email, u.lynk_order_ref, u.status, u.scan_count || 0, u.tenants?.business_name || '-']);
-      });
-      downloadCsvFile('Laporan-SuperAdmin-ReviewBoost.csv', rows);
-    }
-
-    function downloadCsvFile(filename, rows) {
-      const csv = rows.map(r => r.map(v => `"${String(v)}"`).join(',')).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = filename;
-      a.click();
-    }
-
-    // =========================================================================
-    // CETAK AKRILIK 4 KUADRAN GOOGLE (PNG 1200x1200 PX)
-    // =========================================================================
-    function downloadAcrylicPng(serial, bizName) {
-      const canvas = document.getElementById('acrylic-print-canvas');
-      const ctx = canvas.getContext('2d');
-
-      // 4 Kuadran Warna Google
-      ctx.fillStyle = '#4285F4'; ctx.fillRect(0, 0, 600, 600);
-      ctx.fillStyle = '#EA4335'; ctx.fillRect(600, 0, 600, 600);
-      ctx.fillStyle = '#34A853'; ctx.fillRect(0, 600, 600, 600);
-      ctx.fillStyle = '#FBBC05'; ctx.fillRect(600, 600, 600, 600);
-
-      // Kartu Putih Tengah
-      ctx.fillStyle = '#FFFFFF';
-      ctx.beginPath();
-      ctx.roundRect(110, 110, 980, 980, 64);
-      ctx.fill();
-
-      ctx.fillStyle = '#1F1F1F';
-      ctx.textAlign = 'center';
-      ctx.font = '600 34px sans-serif';
-      ctx.fillText(bizName ? bizName.toUpperCase() : 'BANTU KAMI DENGAN', 600, 230);
-
-      ctx.font = '800 68px sans-serif';
-      ctx.fillText('Google Review', 600, 315);
-
-      ctx.fillStyle = '#F9AB00';
-      ctx.font = '64px sans-serif';
-      ctx.fillText('★  ★  ★  ★  ★', 600, 405);
-
-      // Garis Pemisah Tengah
-      ctx.strokeStyle = '#DADCE0';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(600, 470);
-      ctx.lineTo(600, 920);
-      ctx.stroke();
-
-      // Kiri: NFC
-      ctx.strokeStyle = '#1F1F1F';
-      ctx.lineWidth = 8;
-      ctx.beginPath();
-      ctx.arc(365, 650, 75, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.fillStyle = '#1F1F1F';
-      ctx.font = '800 38px sans-serif';
-      ctx.fillText('NFC', 365, 663);
-      ctx.font = '700 26px sans-serif';
-      ctx.fillText('TEMPELKAN HP KAMU', 365, 845);
-
-      // Kanan: QR Code
-      const scanUrl = `${window.location.origin}${window.location.pathname}?unit=${serial}`;
-      const tempDiv = document.createElement('div');
-      new QRCode(tempDiv, { text: scanUrl, width: 300, height: 300, correctLevel: QRCode.CorrectLevel.H });
-
-      setTimeout(() => {
-        const qrCanvas = tempDiv.querySelector('canvas');
-        if (qrCanvas) ctx.drawImage(qrCanvas, 685, 500, 300, 300);
-        ctx.fillStyle = '#1F1F1F';
-        ctx.font = '700 26px sans-serif';
-        ctx.fillText('SCAN QR', 835, 845);
-
-        ctx.fillStyle = '#444746';
-        ctx.font = '600 24px monospace';
-        ctx.fillText(`SERIAL: ${serial}  •  REVIEWBOOST.ID`, 600, 1020);
-
-        const a = document.createElement('a');
-        a.download = `Stand-Google-Review-${serial}.png`;
-        a.href = canvas.toDataURL('image/png');
-        a.click();
-        notify(`Desain cetak ${serial} berhasil diunduh!`);
-      }, 150);
-    }
-  </script>
-</body>
-</html>
+    if (!openUrl(u.store.maps)) toast('Tekan tombol Buka Google Review untuk melanjutkan.');
+  },
+  editName: () => {
+    $('#nmT').style.display = 'none';
+    const i = $('#cname');
+    i.hidden = false;
+    i.focus();
+    i.select();
+  },
+  info: () => { S.info = !S.info; render(); },
+  resetS: () => { resetScan(); render(); },
+  sub: el => { const k = el.dataset.k, v = +el.dataset.v; S.sub[k] = S.sub[k] === v ? 0 : v; render(); },
+  price: el => { S.price = S.price === el.dataset.p ? null : el.dataset.p; render(); },
+  pickMedia: () => $('#mediaIn').click(),
+  rmMedia: el => { S.media.splice(+el.dataset.i, 1); render(); },
+  post: () => {
+    const u = unit(S.token);
+    log(u.token, 'private', {
+      rating: S.rating,
+      text: S.text.trim(),
+      name: S.cname === 'Pelanggan' ? '' : S.cname,
+      aspects: { ...S.sub },
+      price: S.price,
+      media: [...S.media],
+      handled: false
+    });
+    lock(u.token);
+    S.view = 'done';
+    render();
+  },
+  closeDone: () => { S.view = 'form'; render(); },
+  pick: el => { S.token = el.value; resetScan(); render(); },
+  pause: () => {
+    const u = unit(S.session.token);
+    u.status = u.status === 'ACTIVE' ? 'PAUSED' : 'ACTIVE';
+    save();
+    render();
+  },
+  scanme: () => { S.token = S.session.token; resetScan(); go('scan'); },
+  done: el => {
+    const e = db.events.find(x => x.ts === +el.dataset.ts && x.type === 'private');
+    if (e) { e.handled = true; save(); render(); }
+  },
+  qr: el => {
+    const t = el.dataset.t;
+    const scanUrl = `${location.origin}${location.pathname}?t=${t}#scan`;
+    $('#qrBox').innerHTML = `<div class="sub">Isi QR/NFC stand <b>${esc(t)}</b>:<br><span class="mono">${esc(scanUrl)}</span></div>
+      <div id="qrc" style="margin:10px 0"></div>
+      <div class="row start">
+        <button class="btn s p" data-a="png" data-t="${esc(t)}">Pratinjau file cetak 1200px</button>
+        <button class="btn s" data-a="sim" data-t="${esc(t)}">Simulasi scan</button>
+      </div>`;
+    new QRCode($('#qrc'), { text: scanUrl, width: 140, height: 140 });
+  },
+  sim: el => { S.token = el.dataset.t; resetScan(); go('scan'); },
+  png: el => makePng(el.dataset.t),
+  unlock: () => { try { localStorage.removeItem('lk' + S.token); } catch {} resetScan(); render(); },
+  testmaps: () => {
+    const v = $('#a4').value.trim();
+    okMaps(v) ? window.open(v, '_blank', 'noopener,noreferrer') : toast('Link belum valid.');
+  },
+  mapsGuide: () => modal(`<div style="text-align:left"><h2>Cara Mendapatkan Link Ulasan Google</h2><ol class="sub" style="padding-left:18px;line-height:1.6"><li>Buka Google Search atau Google Maps, lalu ketik <b>nama usaha Anda</b> (pastikan login dengan akun Google pengelola bisnis).</li><li>Klik menu <b>Minta ulasan</b> (<i>Ask for reviews</i>).</li><li>Salin tautan berawalan <b>https://g.page/r/...</b> dan tempelkan pada kolom aktivasi.</li></ol></div>`),
+  pinshow: el => {
+    const bs = pins(), show = bs[0].type === 'password';
+    bs.forEach(b => b.type = show ? 'text' : 'password');
+    el.textContent = show ? 'Sembunyikan' : 'Tampilkan';
+  },
+  closeM: () => $('#modal')?.remove(),
+  reset: el => {
+    const u = unit(el.dataset.t);
+    const pin = rnd(4, '0123456789');
+    u.store.salt = rnd(8);
+    sha(u.store.salt + pin).then(h => {
+      u.store.hash = h;
+      save();
+      S.tmpPin = { name: u.store.name, pin };
+      render();
+    });
+  }
+};
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]');
+  if (el && el.tagName !== 'SELECT') A[el.dataset.a]?.(el);
+});
+document.addEventListener('change', e => {
+  if (e.target.dataset.a === 'pick') A.pick(e.target);
+  if (e.target.id === 'mediaIn') addMedia(e.target.files);
+});
+
+const F = {
+  async login() {
+    const m = await login($('#l1').value, $('#l2').value);
+    if (m) return $('#e').textContent = m;
+    go(S.session.role);
+  },
+  async activate() {
+    const u = unit($('#a1').value), email = $('#a2').value.trim().toLowerCase(), pin = pinVal(), maps = $('#a4').value.trim(), er = m => $('#e').textContent = m;
+    if (!u || u.status !== 'UNCLAIMED') return er('Kode stand tidak ditemukan atau sudah aktif.');
+    if (u.email.toLowerCase() !== email) return er('Email tidak sama dengan email pembelian.');
+    if (!okMaps(maps)) return er('Gunakan link resmi Google Maps (g.page, maps.app.goo.gl, atau google.com/maps).');
+    if (!/^\d{4}$/.test(pin) || WEAK_PIN_RE.test(pin)) return er('PIN harus 4 angka dan tidak mudah ditebak.');
+    if ($('#a3').value.trim().length < 3) return er('Nama usaha minimal 3 karakter.');
+
+    const salt = rnd(8);
+    u.store = {
+      name: $('#a3').value.trim(),
+      category: $('#c1').value,
+      kw: $('#k1').value.trim(),
+      maps,
+      ownerEmail: email,
+      salt,
+      hash: await sha(salt + pin)
+    };
+    u.status = 'ACTIVE';
+    save();
+    setSession({ role: 'owner', token: u.token });
+    toast('Stand aktif. Selamat datang!');
+    go('owner');
+  },
+  maps() {
+    const v = $('#m1').value.trim();
+    if (!okMaps(v)) return $('#e').textContent = 'Link Google Maps tidak valid.';
+    const st = unit(S.session.token).store;
+    st.maps = v;
+    st.category = $('#m2').value;
+    st.kw = $('#m3').value.trim();
+    save();
+    toast('Pengaturan disimpan.');
+    render();
+  },
+  newunit() {
+    const t = 'RB-' + rnd(8);
+    db.units.unshift({
+      token: t,
+      email: $('#n1').value.trim().toLowerCase(),
+      invoice: $('#n2').value.trim().toUpperCase(),
+      variant: $('#n3').value,
+      status: 'UNCLAIMED',
+      store: null
+    });
+    save();
+    toast('Token ' + t + ' dibuat.');
+    render();
+  }
+};
+
+document.addEventListener('submit', e => {
+  const f = e.target.dataset.f;
+  if (f) { e.preventDefault(); F[f](); }
+});
+
+document.addEventListener('input', e => {
+  const id = e.target.id;
+  if (id === 'exp') S.text = e.target.value;
+  if (id === 'draft') {
+    S.draft = e.target.value;
+    clearTimeout(S.rt);
+    $('#bar').style.visibility = 'hidden';
+    $('#bdg').textContent = 'Teks diubah. Tekan tombol di bawah untuk menyalin dan membuka Google.';
+  }
+  if (['a1', 'a2', 'a3', 'a4'].includes(id)) vf(id);
+  if (e.target.classList.contains('pinb')) pinInput(e.target);
+  if (id === 'a3') setMeta();
+  if (id === 'a1') drawQr(e.target.value);
+});
+
+document.addEventListener('focusout', e => {
+  if (e.target.id === 'cname') {
+    S.cname = e.target.value.trim() || 'Pelanggan';
+    e.target.value = S.cname;
+    e.target.hidden = true;
+    const t = $('#nmT');
+    t.textContent = S.cname;
+    t.style.display = 'block';
+  }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.id === 'cname') {
+    e.preventDefault();
+    e.target.blur();
+  }
+  if (e.key === 'Backspace' && e.target.classList?.contains('pinb') && !e.target.value) {
+    e.target.previousElementSibling?.focus();
+  }
+});
+
+/* ===== Aset Kartu Stand (Base64) ===== */
+const CARD = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCAQABAADASIAAhEBAxEB/8QAHQABAAIBBQEAAAAAAAAAAAAAAAECCAMEBQcJBv/EAHIQAAEDAwEEBAMPCwsODAUDBQEAAgMEBREGBwgSIRMxQWEUUXEJFSIyNlJUc4GRkqGxs9EWF0JVVnR1k5TB0hgjMzU3YnKClbK0JCYnKDhDREVGU2OiwtMZJTRHV2Rlg4Wj4fBmdoSkxCnD4vE51OSl/8QAHAEBAQEAAgMBAAAAAAAAAAAAAAECBQYDBwgE/8QAPxEBAAEDAgMCDAQFBAEFAQAAAAECAxEEMQUSIQaRExQWNEFRUlNhcYGxFSIzNQcXMqHRIyRC4UMlYnLB8PH/2gAMAwEAAhEDEQA/AODREX0DEPV4iIqCKyIKopBypQRhMJhMIGEwgGFKAiIgIDg5RFMDUREWAVkVVdkWREVUVlVWQEREBERAREQEVkQEREBERBIUqApUygrKqsiiIiiCkDKAZQDCyiUREBFZFcCMJhMJhBKkKFIVEqyqtRTAKqKyoqiqiLlZEVkBB1oizKw2NQMVTlprUqudTnuWn2L5X7S9OJ34/wDdP3faHZGebg+mn/2R9hQRlSi4F2RXh71GFKLSKoiICY5qydqs7DTREWcqgqFJGUwqIRThMIAQoEKiKlQpKhSVEREBQVKIiqIi1zEbi01qLTWmoFZFVDc4e9QRhSrINNFJGFCIIiICIiAiIjQqqyqgIiIyIiIKoiI0IiIKoiLAIiKqIiIgiIi5SFKgKVYMiIiqIIyoVkU3FURFByCIi+ynwSIiIJypUZUoCIiAiIgIiICdZQDJwtQDACkzgERFmARWRMAiIqIAwpREBWVVZAREQEREEhSoClBGFKIgIiIgpwmFbCkxkApUAYQKCFZFVUWUhApWCYEREIjKyIi0giKyCqIiCyItRBprUREBERBpoisgNbnmr4VWjAUoCsqqykrDY1f/ACgDuWiterH66DjsW2Xy92to8Hxa/Hx+77H7DXfCcE01Uez9lkRF1l25VFZVVicsiqrKqLAiIqoqqyqgIiIIJwgOUIygGEEoiKiCMphXVD1JhIURSetQswoiIgKMKUURpqyKq8iqorKqNLKCcKVVESRlRw96IhhVEREEREBERFVREQEREQREQVIwisoJwouUIiKqqisimBVFZVUnoCIiAiIgIiKKsigKVtBERBVERZHIIiL7KfBIisiCMJlMJlAIypREBERAREQFqLTWooCIigA4QHCA4QHCgsiIqLIiICIiAiIgIiIgrIiKIiIgrKApUBFZEVVFZEyiMqVOFKzkyIiKIsisqrQIiICsoAVsKSKKyIqNRERAREQEREBERAREQWREWBtaocgVtAckre1fKIO8RWyacr5x7fWPB8YuTPpxP9n1p/DG/wCF4Daj1Zj+6URF0h7CFVWRAWmtRaaQCIi0CIoAwglEVlJnCKqCpRVWmrIqqiygHKlFRAVSrqCsooisoKqoREWZBRhSiiZVUEZViMqpOFuJyqisiqqu4iKyKKvD3qyIy00REBERBVERFkRERBERAREQVIwisoIyjSEREBQThSikiqKyJgVREUBERBIQHKgHCsrAIoBypVFURFgcgrKqsvst8EignClEBERAREQEREBFbh704O9MiyIiyCIiAikDKYSBKsqqyAiIgIiICsiIgiIiiIiApCBSpEpCQmUCYUxgQiItCykIBlAMLxkThKIiIIrIrgERFQVlVWQTjvUIrcPegqi1EQEREBERTcERFQRSBlMJkQrIiznIIiJgaNU3NMT4lx7e1cpK3MDvIuM6jheiv4oabk11u77UfaX0p/BzVc/Drtid6avulERernuIREUFUVkVymBVRFYjAsq8XcrKqQoqoiRGEEVlVInKoKqVdQEEIiqticJhMJhBBGFBGVdVIwsoqisiKqiIsgoKlQUGkrKxCqtxOVVVlVSRlUlKIiIKhGFKsitNEREEREFUVkRd1UREQREQEREVVFZVQyIiIoiIgqRhFOEwpgQiIsgisiuAREWhVERYHJIiL7LfBIiIgIiICIiAi1EUyJAVsKAcITlQFVWVUFkREEhSoClAREQEVVZEFZVVkBERFEREBWRFnmTIiIrEYIERACepUFZFZYicIIiKArIqq7CyKyoDlMi6qrKyCAMqeHvRvarKgiIgIiICIiAiIgIiILYwiIsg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
