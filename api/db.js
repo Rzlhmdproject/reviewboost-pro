@@ -33,8 +33,8 @@ function rnd(n, set = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789") {
 
 function adminCreds() {
   return {
-    email: (process.env.ADMIN_EMAIL || "Rizalhamdi2418@gmail.com").trim().toLowerCase(),
-    password: process.env.ADMIN_PASSWORD || "Persada13"
+    email: (process.env.ADMIN_EMAIL || "admin@reviewboost.id").trim().toLowerCase(),
+    password: process.env.ADMIN_PASSWORD || "admin-demo"
   };
 }
 
@@ -196,6 +196,21 @@ module.exports = async function handler(req, res) {
       const store = { ...u.store, salt, hash: sha256(salt + pin) };
       await sb(cfg, `rb_units?token=eq.${encodeURIComponent(token)}`, { method: "PATCH", body: JSON.stringify({ store }) });
       return res.status(200).json({ ok: true, name: store.name, pin });
+    }
+
+    if (action === "admin_toggle_status") {
+      if (p.auth !== adminToken()) return res.status(401).json({ error: "Sesi admin tidak valid." });
+      const token = String(p.token || "").trim().toUpperCase();
+      const status = p.status === "PAUSED" ? "PAUSED" : "ACTIVE";
+      await sb(cfg, `rb_units?token=eq.${encodeURIComponent(token)}`, { method: "PATCH", body: JSON.stringify({ status }) });
+      return res.status(200).json({ ok: true });
+    }
+
+    if (action === "admin_delete_unit") {
+      if (p.auth !== adminToken()) return res.status(401).json({ error: "Sesi admin tidak valid." });
+      const token = String(p.token || "").trim().toUpperCase();
+      await sb(cfg, `rb_units?token=eq.${encodeURIComponent(token)}`, { method: "DELETE" });
+      return res.status(200).json({ ok: true });
     }
 
     if (action === "admin_import") {
