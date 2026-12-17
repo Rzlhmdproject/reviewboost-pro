@@ -212,7 +212,12 @@ async function login(email, pin) {
 const G = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1B1C1E"/><path fill="#FFFFFF" d="M16 11h19c10.5 0 17 5.6 17 14.8 0 6.8-3.6 11.7-9.6 13.7L51 53H37.8l-7.4-12.3H28V53H16V11zm12 20h6.6c4.2 0 6.7-2.1 6.7-5.4 0-3.3-2.5-5.3-6.7-5.3H28V31z"/><path fill="#0095EB" d="M33.2 19.6l1.7 5.1h5.4l-4.4 3.2 1.7 5.1-4.4-3.2-4.4 3.2 1.7-5.1-4.4-3.2h5.4z"/><path fill="none" stroke="#7ED179" stroke-width="3.6" stroke-linecap="round" d="M39.5 41.5a11.5 11.5 0 0 1 11.5 11.5"/><path fill="none" stroke="#7ED179" stroke-width="3.6" stroke-linecap="round" d="M39.5 47.5a5.5 5.5 0 0 1 5.5 5.5"/></svg>';
 const qrUrl = text => { const h = document.createElement('div'); new QRCode(h, { text, width: 500, height: 500, correctLevel: QRCode.CorrectLevel.M }); const c = h.querySelector('canvas'); return c ? c.toDataURL() : ''; };
 const standSvg = (meta, text) => `<svg class="stand" viewBox="0 0 1024 1024" role="img" aria-label="Kartu Google Review"><image href="${CARD}" width="1024" height="1024"/><rect x="582" y="572" width="266" height="266" fill="#fff"/><image id="sQr" href="${qrUrl(text)}" x="594" y="584" width="242" height="242" style="image-rendering:pixelated"/><text id="sMeta" x="512" y="893" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="700" fill="#5F6368">${esc(meta)}</text></svg>`;
-const scanUrl = t => (location.protocol.startsWith('http') ? location.origin + '/s/' + t : 'https://reviewboost-pro.vercel.app/s/' + t);
+const PROD_ORIGIN = 'https://reviewboost-pro.vercel.app';
+const scanUrl = t => {
+  const h = location.hostname;
+  const useOrigin = location.protocol.startsWith('http') && h && (!h.endsWith('.vercel.app') || h === 'reviewboost-pro.vercel.app');
+  return (useOrigin ? location.origin : PROD_ORIGIN) + '/s/' + t;
+};
 const stand = (name = '', serial = '', text = scanUrl('RB-XXXXXXXX')) => standSvg([name, serial].filter(Boolean).join(' \u00b7 '), text);
 const CATS = {
   'Kafe & Restoran': { a:['Makanan','Layanan','Suasana'], price:true, p:['menunya enak dan porsinya pas','pelayanannya ramah dan cepat','suasananya nyaman untuk nongkrong atau bekerja','harganya sepadan dengan kualitasnya'] },
@@ -466,6 +471,14 @@ async function render() {
   syncUrlToken();
   let r = location.hash.slice(1).split('/')[0]; if (!ROUTES.includes(r)) r = 'home'; r = guard(r);
   await syncRemote(r);
+  if (r === 'scan' && S.token) {
+    const su = remoteCache[S.token] !== undefined ? remoteCache[S.token] : unit(S.token);
+    if (su && su.status === 'UNCLAIMED') {
+      S.prefillToken = su.token;
+      r = 'activate';
+      if (location.hash !== '#activate') history.replaceState(null, '', '#activate');
+    }
+  }
   $('#app').innerHTML = V[r]();
   S.tmpPin = null;
   document.body.classList.toggle('nodemo', !DEMO);
@@ -478,6 +491,11 @@ async function render() {
   if (r !== render.last) window.scrollTo(0, 0);
   render.last = r;
   const ex = $('#exp'); if (ex) grow(ex);
+  if (r === 'activate' && S.prefillToken) {
+    const a1 = $('#a1');
+    if (a1) { a1.value = S.prefillToken; drawQr(S.prefillToken); vf('a1'); }
+    S.prefillToken = '';
+  }
 }
 const go = r => { if (location.hash === '#'+r) render(); else location.hash = r; };
 window.addEventListener('hashchange', render);
