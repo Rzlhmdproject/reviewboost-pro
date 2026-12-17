@@ -33,8 +33,8 @@ function rnd(n, set = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789") {
 
 function adminCreds() {
   return {
-    email: (process.env.ADMIN_EMAIL || "admin@reviewboost.id").trim().toLowerCase(),
-    password: process.env.ADMIN_PASSWORD || "admin-demo"
+    email: (process.env.ADMIN_EMAIL || "Rizalhamdi2418@gmail.com").trim().toLowerCase(),
+    password: process.env.ADMIN_PASSWORD || "Persada13"
   };
 }
 
