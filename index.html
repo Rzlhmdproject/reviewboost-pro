@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 :root{--bg:#F8FAFC;--card:#fff;--ink:#1F1F1F;--sub:#5F6368;--line:#DADCE0;--pri:#0B57D0;--priT:#fff;--soft:#D3E3FD;--ok:#146c2e;--okBg:#e6f4ea;--warn:#9a5700;--warnBg:#fef3d6;--bad:#b3261e;--badBg:#fce8e6;--star:#FBBC04;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111418;--card:#1a1f26;--ink:#e8eaed;--sub:#9aa4af;--line:#2d343d;--pri:#8ab4f8;--priT:#0b1a33;--soft:#1e2d4a;--ok:#81c995;--okBg:#14301c;--warn:#fbbc04;--warnBg:#3a2d0a;--bad:#f28b82;--badBg:#3b1816}}
@@ -45,11 +46,24 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--pri);outline-off
 .stack>*+*{margin-top:12px}
 .item{border:1px solid var(--line);border-radius:12px;padding:12px}
 .item.new{border-color:var(--warn);background:var(--warnBg)}
-.bars{display:flex;align-items:flex-end;gap:8px;height:120px;border-bottom:1px solid var(--line)}
-.bars>div{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;font-size:10px;color:var(--sub)}
-.bars .pr{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:3px}
-.bars i,.bars u{display:block;width:40%;max-width:14px;min-height:2px;border-radius:4px 4px 0 0;text-decoration:none}
+.chart-wrap{padding:10px 4px 0}
+.bars{display:flex;align-items:flex-end;gap:8px;height:140px}
+.bars>div{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;font-size:11px;color:var(--sub)}
+.bars .pr{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:4px;border-bottom:1px solid var(--line);padding-bottom:0}
+.bars i,.bars u{display:block;width:40%;max-width:16px;border-radius:5px 5px 0 0;text-decoration:none;transition:height .25s}
 .bars i{background:var(--pri)}.bars u{background:var(--star)}
+.bars .dl{padding-top:6px;line-height:1.2;font-weight:500}
+.bars .dv{font-size:10px;color:var(--sub);margin-bottom:3px;min-height:12px}
+.otabs{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px}
+.otabs button{border:1px solid var(--line);background:var(--card);color:var(--sub);border-radius:999px;padding:8px 16px;font:600 13px inherit;cursor:pointer}
+.otabs button.on{background:var(--pri);border-color:var(--pri);color:var(--priT)}
+.owner-grid{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:820px){.owner-grid{grid-template-columns:1fr 1.45fr;align-items:start}}
+.warn-box{background:var(--warnBg);color:var(--warn);font-size:12px;line-height:1.45;padding:10px 12px;border-radius:10px;margin-top:6px}
+.ok-box{background:var(--okBg);color:var(--ok);font-size:12px;line-height:1.45;padding:8px 12px;border-radius:10px;margin-top:6px}
+.qr-card{display:flex;flex-wrap:wrap;gap:20px;align-items:center}
+.qr-card #oQrc{background:#fff;padding:12px;border-radius:14px;display:inline-block;border:1px solid var(--line)}
+.act-scroll{max-height:520px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-right:2px}
 table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 .scroll{overflow-x:auto}
 .mono{font-family:"Roboto Mono",ui-monospace,Menlo,monospace;font-size:12px}
@@ -155,7 +169,29 @@ const fmt = t => new Date(t).toLocaleString('id-ID', {dateStyle:'medium', timeSt
 let tt; const toast = m => { const e=$('#toast'); e.textContent=m; e.classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>e.classList.remove('on'),3000); };
 const rnd = (n, set='ABCDEFGHJKLMNPQRSTUVWXYZ23456789') => Array.from(crypto.getRandomValues(new Uint32Array(n)), v => set[v % set.length]).join('');
 const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(x=>x.toString(16).padStart(2,'0')).join('');
-const okMaps = u => { try { const x=new URL(u), h=x.hostname; return x.protocol==='https:' && (h==='g.page'||h==='maps.app.goo.gl'||h==='search.google.com'||(/(^|\.)google\.[a-z.]+$/.test(h)&&x.pathname.startsWith('/maps'))); } catch { return false; } };
+const normalizeMapsUrl = raw => {
+  const v = String(raw || '').trim();
+  if (!v) return '';
+  if (/^ChIJ[A-Za-z0-9_-]{10,}$/.test(v)) return 'https://search.google.com/local/writereview?placeid=' + encodeURIComponent(v);
+  try {
+    const x = new URL(v);
+    const pid = x.searchParams.get('placeid') || x.searchParams.get('place_id') || x.searchParams.get('query_place_id');
+    if (pid) return 'https://search.google.com/local/writereview?placeid=' + encodeURIComponent(pid);
+    return v;
+  } catch { return v; }
+};
+const isDirectReviewUrl = u => {
+  try {
+    const x = new URL(normalizeMapsUrl(u)), h = x.hostname;
+    if (h === 'g.page' && /\/review\/?$/i.test(x.pathname)) return true;
+    if (h === 'search.google.com' && x.pathname.includes('/local/writereview') && x.searchParams.get('placeid')) return true;
+    return false;
+  } catch { return false; }
+};
+const okMaps = u => {
+  const v = normalizeMapsUrl(u);
+  try { const x = new URL(v), h = x.hostname; return x.protocol === 'https:' && (h === 'g.page' || h === 'maps.app.goo.gl' || h === 'search.google.com' || (/(^|\.)google\.[a-z.]+$/.test(h) && x.pathname.startsWith('/maps'))); } catch { return false; }
+};
 
 /* ===== Lapisan 2: data (API /api/db + Supabase, fallback otomatis ke localStorage saat pratinjau lokal) ===== */
 let db, REMOTE = true, remoteCache = {};
@@ -200,12 +236,14 @@ const stats = token => {
   const e = db.events.filter(x => x.token === token), c = t => e.filter(x => x.type === t).length;
   const days = Array.from({length:7}, (_, i) => { const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-(6-i)); const a=+d, b=a+86400000, inD=x=>x.ts>=a&&x.ts<b;
     return { label:d.toLocaleDateString('id-ID',{weekday:'short'}), g:e.filter(x=>x.type==='google'&&inD(x)).length, p:e.filter(x=>x.type==='private'&&inD(x)).length }; });
-  return { scans:c('scan'), google:c('google'), priv:c('private'), open:e.filter(x=>x.type==='private'&&!x.handled).length, days, list:e.filter(x=>x.type!=='scan').sort((a,b)=>b.ts-a.ts) };
+  const rated = e.filter(x => x.type !== 'scan' && Number(x.rating) > 0);
+  const avg = rated.length ? (rated.reduce((s, x) => s + Number(x.rating), 0) / rated.length).toFixed(1) : '-';
+  return { scans:c('scan'), google:c('google'), priv:c('private'), open:e.filter(x=>x.type==='private'&&!x.handled).length, avg, ratedCount:rated.length, days, list:e.filter(x=>x.type!=='scan').sort((a,b)=>b.ts-a.ts) };
 };
 
 /* ===== Lapisan 3: sesi & auth ===== */
 const DEMO = false;
-let S = { session: JSON.parse(sessionStorage.getItem('rbs')||'null'), token:null, tmpPin:null, rating:0, view:'form', sub:{}, text:'', price:null, media:[], draft:'', info:false, logged:false, anim:false, rt:null, cname:'Pelanggan', aq:'', af:'ALL', activeQr:'' };
+let S = { session: JSON.parse(sessionStorage.getItem('rbs')||'null'), token:null, tmpPin:null, rating:0, view:'form', sub:{}, text:'', price:null, media:[], draft:'', info:false, logged:false, anim:false, rt:null, cname:'Pelanggan', aq:'', af:'ALL', activeQr:'', otab:'overview', of:'ALL', oq:'', preview:false };
 const setSession = s => { S.session = s; try { sessionStorage.setItem('rbs', JSON.stringify(s)); } catch {} };
 let fails = 0, lockUntil = 0;
 async function login(email, pin) {
@@ -277,13 +315,43 @@ const shrink = f => new Promise(res => { const r = new FileReader(); r.onload = 
 async function addMedia(files) { for (const f of [...files].slice(0, 3 - S.media.length)) { const d = f.type.startsWith('image/') && await shrink(f); if (d) S.media.push(d); } render(); }
 const locked = t => { try { return Date.now() - (+localStorage.getItem('lk' + t) || 0) < 864e5; } catch { return false; } };
 const lock = t => { try { localStorage.setItem('lk' + t, Date.now()); } catch {} };
-const modal = src => document.body.insertAdjacentHTML('beforeend', `<div class="modal" id="modal" data-a="closeM"><div class="card" data-a="noop"><img src="${src}" alt="Pratinjau stand 1200px"><p class="sub">Tekan lama (HP) atau klik kanan (komputer) pada gambar untuk menyimpan PNG 1200×1200 px.</p><button class="btn p w" data-a="closeM">Tutup</button></div></div>`);
-function makePng(token) {
-  const u = unit(token), meta = [u.store ? u.store.name.toUpperCase() : '', token].filter(Boolean).join(' \u00b7 ');
+const modal = (src, token) => document.body.insertAdjacentHTML('beforeend', `<div class="modal" id="modal" data-a="closeM"><div class="card stack" data-a="noop"><img src="${src}" alt="Pratinjau stand 1200px"><div class="act-btns" style="justify-content:center"><a class="btn p" download="${esc(token || 'stand')}-ReviewBoost.png" href="${src}">Download PNG</a><button type="button" class="btn" data-a="pdf" data-t="${esc(token || '')}">Download PDF</button><button type="button" class="btn" data-a="closeM">Tutup</button></div></div></div>`);
+function renderStandCanvas(token, cb) {
+  const u = unit(token) || remoteCache[token];
+  const meta = [u && u.store ? u.store.name.toUpperCase() : '', token].filter(Boolean).join(' \u00b7 ');
   const svg = standSvg(meta, scanUrl(token)).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" ');
   const img = new Image();
-  img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 1200; c.getContext('2d').drawImage(img, 0, 0, 1200, 1200); modal(c.toDataURL('image/png')); };
+  img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 1200; c.getContext('2d').drawImage(img, 0, 0, 1200, 1200); cb(c, u); };
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+function makePng(token) {
+  renderStandCanvas(token, c => modal(c.toDataURL('image/png'), token));
+}
+function makePdf(token) {
+  if (!token) return;
+  if (!window.jspdf || !window.jspdf.jsPDF) { toast('Modul PDF sedang dimuat, coba lagi.'); return; }
+  toast('Menyiapkan PDF siap cetak…');
+  renderStandCanvas(token, (c, u) => {
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a5' });
+    const pw = pdf.internal.pageSize.getWidth();
+    const ph = pdf.internal.pageSize.getHeight();
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(14);
+    pdf.setTextColor(31, 31, 31);
+    pdf.text((u && u.store ? u.store.name : 'ReviewBoost Pro'), pw / 2, 18, { align: 'center' });
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(9.5);
+    pdf.setTextColor(95, 99, 104);
+    pdf.text('Scan QR atau tempelkan HP (NFC) untuk memberi ulasan Google Maps', pw / 2, 24, { align: 'center' });
+    const size = Math.min(pw - 24, ph - 52);
+    pdf.addImage(c.toDataURL('image/png'), 'PNG', (pw - size) / 2, 30, size, size);
+    pdf.setFontSize(8.5);
+    pdf.setTextColor(120, 125, 132);
+    pdf.text(token + '  ·  ' + scanUrl(token), pw / 2, 30 + size + 9, { align: 'center' });
+    pdf.save(token + '-ReviewBoost.pdf');
+    toast('PDF berhasil diunduh!');
+  });
 }
 const mark = (i, ok, msg) => { const f = $('#a' + i), h = $('#h' + i); f.classList.toggle('okf', ok === true); f.classList.toggle('badf', ok === false); h.className = 'hlp ' + (ok === true ? 'ok' : ok === false ? 'bad' : ''); h.textContent = msg; };
 function vf(id) {
@@ -337,14 +405,16 @@ V.scan = () => {
   const demo = DEMO ? `<div class="demo gmd">Mode demo — stand: <select id="demoSel" data-a="pick" style="width:auto;padding:3px 8px;font-size:12px">${act.map(x => `<option value="${esc(x.token)}" ${x.token === u.token ? 'selected' : ''}>${esc(x.store.name)}</option>`).join('')}</select> · <a href="#scan" data-a="unlock">ulangi / buka kunci</a></div>` : '';
   if (u.status === 'PAUSED') return gm(`<div class="gmc"><h2>Stand sedang dijeda</h2><p>Pemilik usaha menonaktifkan penerimaan ulasan untuk sementara. Terima kasih.</p></div>${demo}`);
   if (u.status !== 'ACTIVE') return gm(`<div class="gmc"><h2>Stand belum diaktivasi</h2><p>Stand dengan kode <b class="mono">${esc(u.token)}</b> siap digunakan. Silakan aktifkan terlebih dahulu.</p><button class="gmbtn" style="max-width:260px" data-a="goActivate" data-t="${esc(u.token)}">Aktivasi stand sekarang</button><button class="gmbtn out" style="max-width:260px" data-a="resetS">Kembali ke beranda</button></div>`);
-  if (!sessionStorage.getItem('sc' + u.token)) { log(u.token, 'scan'); try { sessionStorage.setItem('sc' + u.token, '1'); } catch {} }
+  const isPrev = Boolean(S.preview);
+  const prevBar = isPrev ? `<div class="demo gmd" style="display:flex;justify-content:space-between;align-items:center"><span>Mode Pratinjau Owner (tidak tercatat di statistik)</span><button type="button" class="btn s" style="min-height:28px;padding:2px 10px" data-a="backOwner">Kembali</button></div>` : '';
+  if (!isPrev && !sessionStorage.getItem('sc' + u.token)) { log(u.token, 'scan'); try { sessionStorage.setItem('sc' + u.token, '1'); } catch {} }
   const st = u.store, cat = CATS[st.category] || CATS['Retail & Jasa Lainnya'], r = S.rating, anim = S.anim; S.anim = false;
-  if (S.view === 'form' && locked(u.token)) return gm(`<div class="gmc">${CHECK}<h2>Penilaian Anda sudah tercatat</h2><p>Demi keaslian ulasan, satu perangkat hanya dapat mengirim satu penilaian per 24 jam.</p><button class="gmbtn out" style="max-width:240px;margin-top:8px" data-a="resetS">Kembali ke beranda</button></div>${demo}`);
+  if (!isPrev && S.view === 'form' && locked(u.token)) return gm(`<div class="gmc">${CHECK}<h2>Penilaian Anda sudah tercatat</h2><p>Demi keaslian ulasan, satu perangkat hanya dapat mengirim satu penilaian per 24 jam.</p><button class="gmbtn out" style="max-width:240px;margin-top:8px" data-a="resetS">Kembali ke beranda</button></div>${demo}`);
   if (S.view === 'done') return gm(`<div class="gmc">${CHECK}<h2>Masukan berhasil dikirim</h2><p>Terima kasih telah membagikan pengalaman Anda. Pemilik usaha akan meninjau dan memperbaikinya.</p><div style="display:flex;gap:6px">${[1,2,3,4,5].map(i => star(i <= r, 24)).join('')}</div><button class="gmbtn out" style="max-width:240px;margin-top:12px" data-a="closeDone">Selesai</button></div>${demo}`);
   if (S.view === 'redirect') return gm(`<div class="gmc">${CHECK}<h2>${S.text.trim() ? 'Ulasan disalin &amp; membuka Google' : 'Membuka Google Review'}</h2><p>${S.text.trim() ? 'Di kolom ulasan Google Maps, tekan lama lalu pilih <b>Tempel (Paste)</b>.' : 'Silakan tulis penilaian Anda langsung di halaman Google Maps.'}</p>
     ${S.text.trim() ? `<div class="gmdraft"><div class="gmbdg" id="bdg">✓ Siap ditempel dari keyboard</div><div style="font-size:13px;text-align:left;color:#202124;line-height:1.5">${esc(S.text.trim())}</div></div>` : ''}
-    <button class="gmbtn" data-a="openG">Buka Google Review ↗</button>
-    <button class="gmbtn out" data-a="backForm">Kembali edit ulasan</button></div>${demo}`);
+    <a class="gmbtn" href="${esc(normalizeMapsUrl(u.store.maps))}" target="_blank" rel="noopener noreferrer" data-a="openGLink" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Buka Google Review ↗</a>
+    <button class="gmbtn out" data-a="backForm">Kembali edit ulasan</button></div>${prevBar}${demo}`);
   const low = r >= 1 && r <= 3, subline = low ? 'Masukan ini dikirim privat ke pemilik usaha' : 'Memposting secara publik di Google';
   const stars = [1,2,3,4,5].map(n => `<button type="button" class="gmstar" data-a="star" data-v="${n}" aria-label="${n} bintang" aria-pressed="${n <= r}">${star(n <= r, 38, anim && n === r)}</button>`).join('');
   return gm(`<div class="gmh"><button class="gmx" data-a="resetS" aria-label="Tutup"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
@@ -362,7 +432,7 @@ V.scan = () => {
     ${S.media.length < 3 ? '<button type="button" class="gmbtn alt" data-a="pickMedia" style="display:flex;align-items:center;justify-content:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/><path d="M19 3v4M17 5h4"/></svg>Tambahkan foto</button>' : ''}
     ${cat.price ? `<div class="gmcard"><h3>Berapa biaya yang dihabiskan per orang?</h3><div class="gmchips">${PRICES.map(p => `<button type="button" class="${S.price === p ? 'on' : ''}" data-a="price" data-p="${esc(p)}">${esc(p)}</button>`).join('')}</div></div>` : ''}
   </div>
-  <div class="gmfoot"><button class="gmbtn" id="postBtn" data-a="post" ${r ? '' : 'disabled'}>${r >= 4 ? (S.text.trim() ? 'Salin &amp; Buka Google Review ↗' : 'Lanjut ke Google Review ↗') : 'Kirim masukan'}</button></div>${demo}`);
+  <div class="gmfoot"><button class="gmbtn" id="postBtn" data-a="post" ${r ? '' : 'disabled'}>${r >= 4 ? (S.text.trim() ? 'Salin &amp; Buka Google Review ↗' : 'Lanjut ke Google Review ↗') : 'Kirim masukan'}</button></div>${prevBar}${demo}`);
 };
 
 V.activate = () => `<div class="hero"><div class="card narrow" style="max-width:none;margin:0;width:100%"><h1>Aktivasi stand</h1><p class="sub">Sekitar 3 menit. Setelah selesai Anda langsung masuk dashboard.</p>
@@ -395,35 +465,146 @@ V.login = () => `
 V.owner = () => {
   const u = unit(S.session.token);
   if (!u || !u.store) { setSession(null); return V.login(); }
-  const s = stats(u.token), max = Math.max(1, ...s.days.map(d => d.g + d.p));
+  const s = stats(u.token), max = Math.max(1, ...s.days.map(d => Math.max(d.g, d.p)));
   const conv = s.scans ? Math.round(s.google / s.scans * 100) : 0;
+  const directOk = isDirectReviewUrl(u.store.maps);
+  const otab = S.otab || 'overview', of = S.of || 'ALL', oq = (S.oq || '').trim().toLowerCase();
+  const filtered = s.list.filter(x => {
+    if (of === 'OPEN' && !(x.type === 'private' && !x.handled)) return false;
+    if (of === 'GOOGLE' && x.type !== 'google') return false;
+    if (of === 'PRIVATE' && x.type !== 'private') return false;
+    if (!oq) return true;
+    const hay = [x.name || '', x.text || '', Object.keys(x.aspects || {}).join(' ')].join(' ').toLowerCase();
+    return hay.includes(oq);
+  });
+  const oTabBtn = (id, label) => `<button type="button" class="${otab === id ? 'on' : ''}" data-a="otab" data-t="${id}">${label}</button>`;
+  const fBtn = (id, label, n) => `<button type="button" class="${of === id ? 'on' : ''}" data-a="ofilt" data-f="${id}">${label} (${n})</button>`;
+  const qrLiveUrl = scanUrl(u.token);
+
   return `<div class="stack">
-  <div class="card row"><div><h1>${esc(u.store.name)} <span class="pill ${u.status==='ACTIVE'?'ok':'warn'}">${u.status==='ACTIVE'?'AKTIF':'DIJEDA'}</span></h1>
-    <span class="sub mono">${esc(u.token)}</span></div>
-    <div class="row"><button class="btn s" data-a="pause">${u.status==='ACTIVE'?'Jeda stand':'Aktifkan stand'}</button>
-    <button class="btn s" data-a="csv">Ekspor CSV</button>
-    <button class="btn s" data-a="scanme">Lihat layar pelanggan</button></div></div>
+  <div class="card row">
+    <div>
+      <h1>${esc(u.store.name)} <span class="pill ${u.status === 'ACTIVE' ? 'ok' : 'warn'}">${u.status === 'ACTIVE' ? 'AKTIF' : 'DIJEDA'}</span></h1>
+      <span class="sub mono">${esc(u.token)}</span> · <span class="sub">${esc(u.store.category || 'Retail & Jasa Lainnya')}</span>
+    </div>
+    <div class="act-btns">
+      <button class="btn s p" data-a="pdf" data-t="${esc(u.token)}">Download PDF QR</button>
+      <button class="btn s" data-a="copyUrl" data-u="${esc(qrLiveUrl)}">Salin Link Stand</button>
+      <button class="btn s" data-a="scanme">Pratinjau Pelanggan</button>
+      <button class="btn s" data-a="csv">Ekspor CSV</button>
+      <button class="btn s" data-a="pause">${u.status === 'ACTIVE' ? 'Jeda Stand' : 'Aktifkan'}</button>
+    </div>
+  </div>
+
+  ${!directOk ? `<div class="warn-box" style="margin-top:0"><b>Perhatian Link Google Review:</b> Saat ini link Anda masih berupa tautan peta biasa (<span class="mono">${esc(u.store.maps)}</span>) sehingga saat pelanggan klik <b>Buka Google Review</b> tidak langsung membuka kotak bintang ulasan. Buka tab <b>Pengaturan</b> untuk menggantinya dengan link <b>Minta Ulasan</b> resmi (<span class="mono">g.page/r/.../review</span> atau <span class="mono">writereview?placeid=...</span>).</div>` : ''}
+
   <div class="grid g4">
-    <div class="card"><div class="sub">Scan</div><div class="num">${s.scans}</div></div>
-    <div class="card"><div class="sub">Klik ke Google</div><div class="num">${s.google}</div><div class="sub">${conv}% dari scan</div></div>
-    <div class="card"><div class="sub">Masukan privat</div><div class="num">${s.priv}</div></div>
-    <div class="card"><div class="sub">Perlu ditindak</div><div class="num" style="color:var(--bad)">${s.open}</div></div></div>
-  <div class="grid g2">
-    <div class="card stack"><h2>7 hari terakhir</h2>
-      <div class="bars">${s.days.map(d=>`<div><span class="pr" title="Google ${d.g}, Privat ${d.p}"><i style="height:${d.g/max*100}%"></i><u style="height:${d.p/max*100}%"></u></span>${d.label}</div>`).join('')}</div>
-      <div class="sub"><span style="color:var(--pri)">■</span> Google &nbsp;<span style="color:var(--star)">■</span> Privat</div>
-      <form data-f="maps" class="stack"><label for="m1" style="margin:0">Link ulasan Google</label><input id="m1" type="url" required value="${esc(u.store.maps)}"><div class="hlp" style="margin-top:0">Gunakan link <b>Minta Ulasan</b> (g.page/r/.../review atau writereview?placeid=...) agar langsung membuka kotak bintang Google.</div>
-      <label for="m2" style="margin:0">Kategori usaha</label><select id="m2">${Object.keys(CATS).map(c => `<option ${c === (u.store.category || 'Retail & Jasa Lainnya') ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
-      <label for="m3" style="margin:0">Kata kunci SEO lokal</label><input id="m3" maxlength="60" placeholder="contoh: kopi Bandung" value="${esc(u.store.kw || '')}">
-      <div class="err" id="e"></div><button class="btn s">Simpan pengaturan</button></form>
+    <div class="card"><div class="sub">Total Scan</div><div class="num">${s.scans}</div><div class="sub">Kunjungan QR / NFC</div></div>
+    <div class="card"><div class="sub">Klik ke Google</div><div class="num">${s.google}</div><div class="sub">${conv}% konversi dari scan</div></div>
+    <div class="card"><div class="sub">Masukan Privat</div><div class="num">${s.priv}</div><div class="sub" style="color:${s.open ? 'var(--bad)' : 'var(--ok)'}">${s.open ? s.open + ' perlu ditindak' : 'Semua sudah ditindak'}</div></div>
+    <div class="card"><div class="sub">Rata-rata Rating</div><div class="num" style="color:var(--star)">${s.avg}</div><div class="sub">${s.ratedCount} total penilaian</div></div>
+  </div>
+
+  <div class="otabs">
+    ${oTabBtn('overview', 'Ringkasan & Aktivitas')}
+    ${oTabBtn('qr', 'QR & Cetak Stand')}
+    ${oTabBtn('settings', 'Pengaturan Usaha & PIN')}
+  </div>
+
+  ${otab === 'overview' ? `
+  <div class="owner-grid">
+    <div class="card stack">
+      <div><h2>Aktivitas 7 hari terakhir</h2><div class="sub">Perbandingan klik Google vs masukan privat per hari</div></div>
+      <div class="chart-wrap">
+        <div class="bars">
+          ${s.days.map(d => {
+            const gh = d.g ? Math.max(8, Math.round(d.g / max * 100)) : 0;
+            const ph = d.p ? Math.max(8, Math.round(d.p / max * 100)) : 0;
+            return `<div><div class="dv">${d.g + d.p ? (d.g + d.p) : ''}</div><span class="pr" title="Google ${d.g}, Privat ${d.p}"><i style="height:${gh}%"></i><u style="height:${ph}%"></u></span><div class="dl">${esc(d.label)}</div></div>`;
+          }).join('')}
+        </div>
+      </div>
+      <div class="sub" style="display:flex;gap:14px"><span><b style="color:var(--pri)">■</b> Klik Google</span><span><b style="color:var(--star)">■</b> Masukan Privat</span></div>
+    </div>
+
+    <div class="card stack">
+      <div class="row"><h2>Masukan &amp; aktivitas</h2><span class="sub">${filtered.length} item</span></div>
+      <div class="admin-tools" style="margin:0">
+        <input id="ownerQ" type="search" placeholder="Cari isi ulasan atau nama…" value="${esc(S.oq || '')}">
+      </div>
+      <div class="ftabs">
+        ${fBtn('ALL', 'Semua', s.list.length)}
+        ${fBtn('OPEN', 'Perlu ditindak', s.open)}
+        ${fBtn('GOOGLE', 'Buka Google', s.google)}
+        ${fBtn('PRIVATE', 'Privat', s.priv)}
+      </div>
+      <div class="act-scroll">
+        ${filtered.length ? filtered.map(x => `<div class="item ${x.type === 'private' && !x.handled ? 'new' : ''}">
+          <div class="row">
+            <span><b style="color:var(--star)">${'★'.repeat(x.rating || 0)}</b> <span class="pill ${x.type === 'google' ? 'ok' : (x.handled ? '' : 'warn')}">${x.type === 'google' ? 'Buka Google' : (x.handled ? 'Sudah ditindak' : 'Perlu ditindak')}</span></span>
+            <span class="sub">${fmt(x.ts)}</span>
+          </div>
+          ${x.text ? `<p style="margin:8px 0 4px;font-size:13.5px">${x.name ? '<b>' + esc(x.name) + ':</b> ' : ''}${esc(x.text)}</p>` : (x.type === 'private' ? '<p class="sub" style="margin:6px 0">(tanpa teks)</p>' : '')}
+          ${x.aspects && Object.values(x.aspects).some(Boolean) ? `<div class="sub">${Object.entries(x.aspects).filter(e => e[1]).map(e => esc(e[0]) + ': ' + e[1] + '★').join(' · ')}${x.price ? ' · ' + esc(x.price) : ''}</div>` : ''}
+          ${(x.media || []).length ? `<div>${x.media.map(m => `<img src="${esc(m)}" alt="Foto dari pelanggan" style="width:64px;height:64px;object-fit:cover;border-radius:10px;margin:6px 6px 0 0">`).join('')}</div>` : ''}
+          ${x.type === 'private' && !x.handled ? `<button class="btn s" style="margin-top:8px" data-a="done" data-ts="${x.ts}">Tandai sudah ditindak</button>` : ''}
+        </div>`).join('') : '<p class="sub" style="text-align:center;padding:24px">Belum ada aktivitas yang cocok dengan filter ini.</p>'}
+      </div>
+    </div>
+  </div>` : ''}
+
+  ${otab === 'qr' ? `
+  <div class="card stack">
+    <h2>QR &amp; File Cetak Stand</h2>
+    <p class="sub">Gunakan file PDF ukuran A5 untuk dicetak langsung atau file PNG 1200×1200 px untuk desain ulang stand akrilik/stiker.</p>
+    <div class="qr-card">
+      <div id="oQrc"></div>
+      <div class="stack" style="flex:1;min-width:220px">
+        <div><div class="sub">Tautan Stand QR / NFC</div><div class="mono" style="word-break:break-all;margin-top:4px">${esc(qrLiveUrl)}</div></div>
+        <div class="act-btns">
+          <button class="btn p" data-a="pdf" data-t="${esc(u.token)}">Download PDF (A5 Siap Cetak)</button>
+          <button class="btn" data-a="png" data-t="${esc(u.token)}">Download PNG 1200px</button>
+          <button class="btn" data-a="copyUrl" data-u="${esc(qrLiveUrl)}">Salin URL</button>
+        </div>
+      </div>
+    </div>
+  </div>` : ''}
+
+  ${otab === 'settings' ? `
+  <div class="owner-grid">
+    <div class="card stack">
+      <h2>Pengaturan Usaha &amp; Link Ulasan</h2>
+      <form data-f="maps" class="stack">
+        <div><label for="m0" style="margin:0 0 5px">Nama usaha</label><input id="m0" required minlength="3" maxlength="60" value="${esc(u.store.name)}"></div>
+        <div>
+          <label for="m1" style="margin:0 0 5px">Link ulasan Google / Place ID</label>
+          <div class="row" style="flex-wrap:nowrap">
+            <input id="m1" type="text" required placeholder="https://g.page/r/.../review atau ChIJ..." value="${esc(u.store.maps)}">
+            <button type="button" class="btn s" style="white-space:nowrap;flex:none" data-a="testOwnerMaps">Uji ↗</button>
+          </div>
+          ${directOk ? '<div class="ok-box">✓ Link sudah mengarah langsung ke kotak tulis ulasan Google.</div>' : '<div class="warn-box"><b>Saran:</b> Agar langsung membuka kotak bintang ulasan, gunakan link <b>Minta Ulasan</b> dari Google Business Profile (<code>g.page/r/.../review</code>) atau tempelkan <b>Place ID</b> (diawali <code>ChIJ...</code>) — sistem otomatis mengubahnya ke link tulis ulasan langsung.</div>'}
+        </div>
+        <div><label for="m2" style="margin:0 0 5px">Kategori usaha</label><select id="m2">${Object.keys(CATS).map(c => `<option ${c === (u.store.category || 'Retail & Jasa Lainnya') ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
+        <div><label for="m3" style="margin:0 0 5px">Kata kunci SEO lokal</label><input id="m3" maxlength="60" placeholder="contoh: kopi Bandung" value="${esc(u.store.kw || '')}"></div>
+        <div class="err" id="e"></div>
+        <button class="btn p">Simpan pengaturan</button>
+      </form>
+    </div>
+
+    <div class="card stack">
+      <h2>Ganti PIN Dashboard</h2>
+      <p class="sub">Gunakan kombinasi 4 angka yang mudah Anda ingat tapi sulit ditebak orang lain.</p>
+      <form data-f="chpin" class="stack">
+        <div><label for="cp1" style="margin:0 0 5px">PIN lama</label><input id="cp1" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></div>
+        <div><label for="cp2" style="margin:0 0 5px">PIN baru (4 angka)</label><input id="cp2" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></div>
+        <div class="err" id="ep"></div>
+        <button class="btn">Perbarui PIN</button>
+      </form>
       <hr style="border:0;border-top:1px solid var(--line);margin:8px 0">
-      <form data-f="chpin" class="stack"><h2 style="font-size:15px">Ganti PIN Dashboard</h2>
-      <div class="row"><input id="cp1" type="password" inputmode="numeric" maxlength="4" placeholder="PIN lama" style="flex:1"><input id="cp2" type="password" inputmode="numeric" maxlength="4" placeholder="PIN baru (4 angka)" style="flex:1"></div>
-      <div class="err" id="ep"></div><button class="btn s">Perbarui PIN</button></form></div>
-    <div class="card stack"><h2>Masukan &amp; aktivitas</h2>
-      ${s.list.length ? s.list.map(x=>`<div class="item ${x.type==='private'&&!x.handled?'new':''}"><div class="row"><span><b style="color:var(--star)">${'★'.repeat(x.rating||0)}</b> <span class="pill ${x.type==='google'?'ok':'warn'}">${x.type==='google'?'Buka Google':'Privat'}</span></span><span class="sub">${fmt(x.ts)}</span></div>
-        ${x.type==='private'?`<p style="margin:8px 0">${x.name ? '<b>' + esc(x.name) + ':</b> ' : ''}${esc(x.text || '(tanpa teks)')}</p>${x.aspects && Object.values(x.aspects).some(Boolean) ? `<div class="sub">${Object.entries(x.aspects).filter(e => e[1]).map(e => esc(e[0]) + ': ' + e[1] + '★').join(' · ')}${x.price ? ' · ' + esc(x.price) : ''}</div>` : ''}${(x.media || []).map(m => `<img src="${esc(m)}" alt="Foto dari pelanggan" style="width:64px;height:64px;object-fit:cover;border-radius:10px;margin:6px 6px 0 0">`).join('')}${x.handled?'':`<button class="btn s" data-a="done" data-ts="${x.ts}">Tandai sudah ditindak</button>`}`:''}</div>`).join('') : '<p class="sub">Belum ada aktivitas.</p>'}
-    </div></div></div>`;
+      <div><h2 style="font-size:15px">Cara dapat Link Ulasan Langsung</h2><ol class="sub" style="padding-left:18px;margin:6px 0 0;line-height:1.6"><li>Buka profil bisnis Anda di Google Search / Google Business Profile.</li><li>Pilih menu <b>Minta ulasan</b> (Ask for reviews) lalu salin tautannya (<code>https://g.page/r/.../review</code>).</li><li>Atau cari <b>Place ID</b> usaha Anda (diawali <code>ChIJ...</code>) lalu tempel langsung di kolom di samping.</li></ol></div>
+    </div>
+  </div>` : ''}
+</div>`;
 };
 
 V.admin = () => {
@@ -554,6 +735,7 @@ async function render() {
   render.last = r;
   const ex = $('#exp'); if (ex) grow(ex);
   if (r === 'activate' && S.prefillToken) { const a1 = $('#a1'); if (a1) { a1.value = S.prefillToken; drawQr(S.prefillToken); vf('a1'); } S.prefillToken = ''; }
+  if (r === 'owner' && (S.otab || 'overview') === 'qr' && $('#oQrc') && S.session?.token) { new QRCode($('#oQrc'), { text: scanUrl(S.session.token), width: 168, height: 168, correctLevel: QRCode.CorrectLevel.M }); }
 }
 const go = r => { if (location.hash === '#'+r) render(); else location.hash = r; };
 window.addEventListener('hashchange', render);
@@ -602,13 +784,14 @@ const A = {
         const ok = await copyText(txt);
         toast(ok ? 'Ulasan disalin! Membuka Google Review…' : 'Membuka Google Review…');
       }
-      if (!S.logged) { log(u.token, 'google', { rating: S.rating, text: txt }); lock(u.token); S.logged = true; }
+      if (!S.preview && !S.logged) { log(u.token, 'google', { rating: S.rating, text: txt }); lock(u.token); S.logged = true; }
+      const targetUrl = normalizeMapsUrl(u.store.maps);
       S.view = 'redirect'; render();
-      openUrl(u.store.maps);
+      openUrl(targetUrl);
       return;
     }
-    log(u.token, 'private', { rating: S.rating, text: txt, name: S.cname === 'Pelanggan' ? '' : S.cname, aspects: { ...S.sub }, price: S.price, media: [...S.media], handled: false });
-    lock(u.token); S.view = 'done'; render();
+    if (!S.preview) { log(u.token, 'private', { rating: S.rating, text: txt, name: S.cname === 'Pelanggan' ? '' : S.cname, aspects: { ...S.sub }, price: S.price, media: [...S.media], handled: false }); lock(u.token); }
+    S.view = 'done'; render();
   },
   closeDone: () => { S.view = 'form'; render(); },
   pick: el => { S.token = el.value; resetScan(); render(); },
@@ -624,7 +807,13 @@ const A = {
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], {type:'application/json'})); a.download = 'reviewboost-backup-' + new Date().toISOString().slice(0,10) + '.json'; a.click();
   },
   importDb: () => $('#dbIn').click(),
-  scanme: () => { S.token = S.session.token; resetScan(); go('scan'); },
+  scanme: () => { S.token = S.session.token; S.preview = true; resetScan(); go('scan'); },
+  backOwner: () => { S.preview = false; resetScan(); go('owner'); },
+  otab: el => { S.otab = el.dataset.t; render(); },
+  ofilt: el => { S.of = el.dataset.f; render(); },
+  pdf: el => makePdf(el.dataset.t),
+  testOwnerMaps: () => { const v = normalizeMapsUrl($('#m1').value); okMaps(v) ? window.open(v, '_blank', 'noopener,noreferrer') : toast('Link atau Place ID belum valid.'); },
+  openGLink: () => { const u = remoteCache[S.token] || unit(S.token); if (u && S.text.trim()) copyText(S.text.trim()); },
   done: async el => { const e = db.events.find(x => x.ts === +el.dataset.ts && x.type==='private'); if (e) { e.handled = true; save(); if (S.session?.auth) await api('mark_handled', { token: S.session.token, auth: S.session.auth, ts: e.ts }); render(); } },
   qr: el => {
     const t = el.dataset.t, url = scanUrl(t);
@@ -633,7 +822,8 @@ const A = {
       <div class="stack" style="flex:1;min-width:220px">
         <div><div class="sub">URL QR / NFC Stand <b>${esc(t)}</b></div><div class="mono" style="word-break:break-all;margin-top:4px">${esc(url)}</div></div>
         <div class="act-btns">
-          <button class="btn s p" data-a="png" data-t="${esc(t)}">Cetak Stand 1200px</button>
+          <button class="btn s p" data-a="pdf" data-t="${esc(t)}">Download PDF</button>
+          <button class="btn s" data-a="png" data-t="${esc(t)}">PNG 1200px</button>
           <button class="btn s" data-a="copyUrl" data-u="${esc(url)}">Salin URL</button>
           <button class="btn s" data-a="sim" data-t="${esc(t)}">Buka Layar Scan</button>
         </div>
@@ -715,7 +905,7 @@ const F = {
     if (u.email.toLowerCase() !== email) return er('Email tidak sama dengan email pembelian.');
     u.store = store; u.status = 'ACTIVE'; save(); setSession({ role: 'owner', token: u.token }); toast('Stand aktif. Selamat datang!'); go('owner');
   },
-  async maps() { const v = $('#m1').value.trim(); if (!okMaps(v)) return $('#e').textContent = 'Link Google Maps tidak valid.'; const st = unit(S.session.token).store; st.maps = v; st.category = $('#m2').value; st.kw = $('#m3').value.trim(); save(); if (S.session.auth) await api('owner_update', { token: S.session.token, auth: S.session.auth, store: st }); toast('Pengaturan disimpan.'); render(); },
+  async maps() { const nm = $('#m0').value.trim(), v = normalizeMapsUrl($('#m1').value); if (nm.length < 3) return $('#e').textContent = 'Nama usaha minimal 3 karakter.'; if (!okMaps(v)) return $('#e').textContent = 'Link Google Maps atau Place ID tidak valid.'; const st = unit(S.session.token).store; st.name = nm; st.maps = v; st.category = $('#m2').value; st.kw = $('#m3').value.trim(); save(); if (S.session.auth) await api('owner_update', { token: S.session.token, auth: S.session.auth, store: st }); toast('Pengaturan disimpan.'); render(); },
   async chpin() {
     const u = unit(S.session.token), p1 = $('#cp1').value.trim(), p2 = $('#cp2').value.trim(), ep = m => $('#ep').textContent = m;
     if (await sha(u.store.salt + p1) !== u.store.hash) return ep('PIN lama tidak cocok.');
@@ -743,6 +933,7 @@ document.addEventListener('input', e => {
   if (id === 'a3') setMeta();
   if (id === 'a1') drawQr(e.target.value);
   if (id === 'adminQ') { S.aq = e.target.value; const pos = e.target.selectionStart; render().then(() => { const q = $('#adminQ'); if (q) { q.focus(); try { q.setSelectionRange(pos, pos); } catch {} } }); }
+  if (id === 'ownerQ') { S.oq = e.target.value; const pos = e.target.selectionStart; render().then(() => { const q = $('#ownerQ'); if (q) { q.focus(); try { q.setSelectionRange(pos, pos); } catch {} } }); }
 });
 document.addEventListener('focusout', e => { if (e.target.id === 'cname') { S.cname = e.target.value.trim() || 'Pelanggan'; e.target.value = S.cname; e.target.hidden = true; const t = $('#nmT'); t.textContent = S.cname; t.style.display = 'block'; } });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'cname') e.target.blur();
