@@ -52,6 +52,72 @@ function publicUnit(u) {
   };
 }
 
+
+async function resolveMapsUrl(raw) {
+  const v = String(raw || "").trim();
+  if (!v) return "";
+  if (/^ChIJ[A-Za-z0-9_-]{10,}$/.test(v)) {
+    return "https://search.google.com/local/writereview?placeid=" + encodeURIComponent(v);
+  }
+  try {
+    const parsed = new URL(v);
+    if (parsed.protocol !== "https:") return v;
+    const allowed = parsed.hostname === "maps.app.goo.gl" || parsed.hostname === "g.page" || parsed.hostname === "search.google.com" || /(^|\.)google\.[a-z.]+$/.test(parsed.hostname);
+    if (!allowed) return v;
+    if (parsed.hostname === "g.page" && /\/review\/?$/i.test(parsed.pathname)) return v;
+    const existingPid = parsed.searchParams.get("placeid") || parsed.searchParams.get("place_id") || parsed.searchParams.get("query_place_id");
+    if (existingPid) return "https://search.google.com/local/writereview?placeid=" + encodeURIComponent(existingPid);
+
+    // Follow shortlink redirects server-side
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 6000);
+    let finalUrl = v;
+    let body = "";
+    try {
+      const resp = await fetch(v, {
+        method: "GET",
+        redirect: "follow",
+        signal: ctrl.signal,
+        headers: { "User-Agent": "Mozilla/5.0 (compatible; ReviewBoost/1.0)" }
+      });
+      finalUrl = resp.url || v;
+      if (/html/i.test(resp.headers.get("content-type") || "")) {
+        body = (await resp.text()).slice(0, 120000);
+      }
+    } finally {
+      clearTimeout(timer);
+    }
+
+    // 1. Check Place ID in finalUrl
+    try {
+      const fu = new URL(finalUrl);
+      const pid = fu.searchParams.get("placeid") || fu.searchParams.get("place_id") || fu.searchParams.get("query_place_id");
+      if (pid) return "https://search.google.com/local/writereview?placeid=" + encodeURIComponent(pid);
+    } catch {}
+
+    // 2. Check direct review URL or ChIJ Place ID in finalUrl or HTML body
+    const gpage = (finalUrl + " " + body).match(/https:\/\/g\.page\/r\/[A-Za-z0-9_-]+\/review/);
+    if (gpage) return gpage[0];
+    const chij = finalUrl.match(/ChIJ[A-Za-z0-9_-]{18,}/) || body.match(/["'](ChIJ[A-Za-z0-9_-]{18,})["']/);
+    if (chij) {
+      const id = chij[1] || chij[0];
+      return "https://search.google.com/local/writereview?placeid=" + encodeURIComponent(id);
+    }
+
+    // 3. Fallback: extract Google Maps place URL with reviews fragment if available
+    const cidHex = finalUrl.match(/!1s0x[0-9a-f]+:0x([0-9a-f]+)/i);
+    if (cidHex) {
+      try {
+        const cid = BigInt("0x" + cidHex[1]).toString();
+        return "https://maps.google.com/?cid=" + cid;
+      } catch {}
+    }
+    return finalUrl;
+  } catch {
+    return v;
+  }
+}
+
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method Not Allowed" });
   const cfg = sbConfig();
@@ -59,6 +125,11 @@ module.exports = async function handler(req, res) {
 
   try {
     const { action, ...p } = req.body || {};
+
+    if (action === "resolve_maps") {
+      const url = await resolveMapsUrl(p.url);
+      return res.status(200).json({ url });
+    }
 
     if (action === "get_unit") {
       const token = String(p.token || "").trim().toUpperCase();
