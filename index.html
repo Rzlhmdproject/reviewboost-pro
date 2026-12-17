@@ -80,6 +80,20 @@ input.okf{border-color:var(--ok)}input.badf{border-color:var(--bad)}
 body.bare header,body.bare footer{display:none}body.bare main{max-width:none;padding:0}
 footer{max-width:960px;margin:0 auto;padding:20px 16px 36px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;font-size:13px;color:var(--sub)}
 footer a{color:var(--pri);text-decoration:none;font-weight:500}footer a:hover{text-decoration:underline}
+body{min-height:100vh;display:flex;flex-direction:column}main{flex:1;width:100%}footer{width:100%;margin-top:24px}
+.admin-form{display:grid;gap:12px;align-items:end;grid-template-columns:1fr}
+@media(min-width:720px){.admin-form{grid-template-columns:1.5fr 1fr 1fr auto}}
+.admin-form label{margin:0 0 5px}
+.admin-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.admin-tools input{flex:1;min-width:180px}
+.ftabs{display:flex;gap:6px;flex-wrap:wrap}
+.ftabs button{border:1px solid var(--line);background:var(--card);color:var(--sub);border-radius:999px;padding:6px 12px;font:600 12px inherit;cursor:pointer}
+.ftabs button.on{background:var(--soft);border-color:var(--pri);color:var(--pri)}
+.qr-panel{margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--bg);display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.qr-panel #qrc{background:#fff;padding:10px;border-radius:12px;display:inline-block}
+.btn.danger{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,var(--line))}
+.btn.danger:hover{background:var(--badBg)}
+.act-btns{display:flex;gap:6px;flex-wrap:wrap}
 .hero-cta{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.hero-cta .btn{padding:10px 16px;font-size:13px}
 .gm{max-width:430px;margin:0 auto;min-height:100vh;min-height:100dvh;background:#fff;color:#202124;display:flex;flex-direction:column;font-family:"Roboto",system-ui,sans-serif}
 @media(min-width:640px){.gm{height:820px;max-height:92vh;min-height:0;margin:4vh auto;border-radius:28px;border:1px solid #DADCE0;box-shadow:0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.1);overflow:hidden}.gmfoot{position:static}}
@@ -191,7 +205,7 @@ const stats = token => {
 
 /* ===== Lapisan 3: sesi & auth ===== */
 const DEMO = false;
-let S = { session: JSON.parse(sessionStorage.getItem('rbs')||'null'), token:null, tmpPin:null, rating:0, view:'form', sub:{}, text:'', price:null, media:[], draft:'', info:false, logged:false, anim:false, rt:null, cname:'Pelanggan' };
+let S = { session: JSON.parse(sessionStorage.getItem('rbs')||'null'), token:null, tmpPin:null, rating:0, view:'form', sub:{}, text:'', price:null, media:[], draft:'', info:false, logged:false, anim:false, rt:null, cname:'Pelanggan', aq:'', af:'ALL', activeQr:'' };
 const setSession = s => { S.session = s; try { sessionStorage.setItem('rbs', JSON.stringify(s)); } catch {} };
 let fails = 0, lockUntil = 0;
 async function login(email, pin) {
@@ -213,11 +227,7 @@ const G = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="
 const qrUrl = text => { const h = document.createElement('div'); new QRCode(h, { text, width: 500, height: 500, correctLevel: QRCode.CorrectLevel.M }); const c = h.querySelector('canvas'); return c ? c.toDataURL() : ''; };
 const standSvg = (meta, text) => `<svg class="stand" viewBox="0 0 1024 1024" role="img" aria-label="Kartu Google Review"><image href="${CARD}" width="1024" height="1024"/><rect x="582" y="572" width="266" height="266" fill="#fff"/><image id="sQr" href="${qrUrl(text)}" x="594" y="584" width="242" height="242" style="image-rendering:pixelated"/><text id="sMeta" x="512" y="893" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="700" fill="#5F6368">${esc(meta)}</text></svg>`;
 const PROD_ORIGIN = 'https://reviewboost-pro.vercel.app';
-const scanUrl = t => {
-  const h = location.hostname;
-  const useOrigin = location.protocol.startsWith('http') && h && (!h.endsWith('.vercel.app') || h === 'reviewboost-pro.vercel.app');
-  return (useOrigin ? location.origin : PROD_ORIGIN) + '/s/' + t;
-};
+const scanUrl = t => { const h = location.hostname; const useOrigin = location.protocol.startsWith('http') && h && (!h.endsWith('.vercel.app') || h === 'reviewboost-pro.vercel.app'); return (useOrigin ? location.origin : PROD_ORIGIN) + '/s/' + t; };
 const stand = (name = '', serial = '', text = scanUrl('RB-XXXXXXXX')) => standSvg([name, serial].filter(Boolean).join(' \u00b7 '), text);
 const CATS = {
   'Kafe & Restoran': { a:['Makanan','Layanan','Suasana'], price:true, p:['menunya enak dan porsinya pas','pelayanannya ramah dan cepat','suasananya nyaman untuk nongkrong atau bekerja','harganya sepadan dengan kualitasnya'] },
@@ -326,7 +336,7 @@ V.scan = () => {
   S.token = u.token;
   const demo = DEMO ? `<div class="demo gmd">Mode demo — stand: <select id="demoSel" data-a="pick" style="width:auto;padding:3px 8px;font-size:12px">${act.map(x => `<option value="${esc(x.token)}" ${x.token === u.token ? 'selected' : ''}>${esc(x.store.name)}</option>`).join('')}</select> · <a href="#scan" data-a="unlock">ulangi / buka kunci</a></div>` : '';
   if (u.status === 'PAUSED') return gm(`<div class="gmc"><h2>Stand sedang dijeda</h2><p>Pemilik usaha menonaktifkan penerimaan ulasan untuk sementara. Terima kasih.</p></div>${demo}`);
-  if (u.status !== 'ACTIVE') return gm('<div class="gmc"><h2>Stand belum diaktivasi</h2></div>');
+  if (u.status !== 'ACTIVE') return gm(`<div class="gmc"><h2>Stand belum diaktivasi</h2><p>Stand dengan kode <b class="mono">${esc(u.token)}</b> siap digunakan. Silakan aktifkan terlebih dahulu.</p><button class="gmbtn" style="max-width:260px" data-a="goActivate" data-t="${esc(u.token)}">Aktivasi stand sekarang</button><button class="gmbtn out" style="max-width:260px" data-a="resetS">Kembali ke beranda</button></div>`);
   if (!sessionStorage.getItem('sc' + u.token)) { log(u.token, 'scan'); try { sessionStorage.setItem('sc' + u.token, '1'); } catch {} }
   const st = u.store, cat = CATS[st.category] || CATS['Retail & Jasa Lainnya'], r = S.rating, anim = S.anim; S.anim = false;
   if (S.view === 'form' && locked(u.token)) return gm(`<div class="gmc">${CHECK}<h2>Penilaian Anda sudah tercatat</h2><p>Demi keaslian ulasan, satu perangkat hanya dapat mengirim satu penilaian per 24 jam.</p><button class="gmbtn out" style="max-width:240px;margin-top:8px" data-a="resetS">Kembali ke beranda</button></div>${demo}`);
@@ -417,24 +427,76 @@ V.owner = () => {
 };
 
 V.admin = () => {
-  const n = st => db.units.filter(u => u.status === st).length;
+  const cnt = st => db.units.filter(u => u.status === st).length;
+  const total = db.units.length, active = cnt('ACTIVE'), paused = cnt('PAUSED'), unclaimed = cnt('UNCLAIMED');
+  const q = (S.aq || '').trim().toLowerCase(), f = S.af || 'ALL';
+  const filtered = db.units.filter(u => {
+    if (f !== 'ALL' && u.status !== f) return false;
+    if (!q) return true;
+    const hay = [u.token, u.email, u.invoice, u.variant, u.store?.name || ''].join(' ').toLowerCase();
+    return hay.includes(q);
+  });
+  const tab = (id, label, n) => `<button type="button" class="${f === id ? 'on' : ''}" data-a="afilt" data-f="${id}">${label} (${n})</button>`;
   return `<div class="stack">
-  <div class="grid g4"><div class="card"><div class="sub">Total stand</div><div class="num">${db.units.length}</div></div>
-    <div class="card"><div class="sub">Aktif</div><div class="num">${n('ACTIVE')+n('PAUSED')}</div></div>
-    <div class="card"><div class="sub">Belum aktivasi</div><div class="num">${n('UNCLAIMED')}</div></div></div>
-  <div class="card"><h2>Buat stand baru</h2>
-    <form data-f="newunit" class="row" style="align-items:flex-end"><div style="flex:1;min-width:180px"><label for="n1">Email pembeli</label><input id="n1" type="email" required></div>
-      <div style="flex:1;min-width:120px"><label for="n2">Invoice</label><input id="n2" required></div>
+  <div class="grid g4">
+    <div class="card"><div class="sub">Total stand</div><div class="num">${total}</div></div>
+    <div class="card"><div class="sub">Aktif</div><div class="num" style="color:var(--ok)">${active}</div></div>
+    <div class="card"><div class="sub">Belum aktivasi</div><div class="num" style="color:var(--warn)">${unclaimed}</div></div>
+    <div class="card"><div class="sub">Dijeda</div><div class="num" style="color:var(--sub)">${paused}</div></div>
+  </div>
+  <div class="card">
+    <h2 style="margin-bottom:10px">Buat stand baru</h2>
+    <form data-f="newunit" class="admin-form">
+      <div><label for="n1">Email pembeli</label><input id="n1" type="email" required placeholder="pembeli@email.com"></div>
+      <div><label for="n2">No. Invoice</label><input id="n2" required placeholder="LYNK-1001"></div>
       <div><label for="n3">Varian</label><select id="n3"><option>Stand Akrilik</option><option>Stiker NFC+QR</option></select></div>
-      <button class="btn p">Buat token</button></form></div>
-  <div class="card"><div class="row" style="margin-bottom:10px"><h2>Daftar stand</h2><div class="row"><button class="btn s" data-a="exportDb">Backup JSON</button><button class="btn s" data-a="importDb">Pulihkan JSON</button><input type="file" id="dbIn" accept="application/json" hidden></div></div><div class="scroll"><table><thead><tr><th>Token</th><th>Email</th><th>Usaha</th><th>Status</th><th></th></tr></thead><tbody>
-  ${db.units.map(u=>`<tr><td class="mono">${esc(u.token)}</td><td>${esc(u.email)}<br><span class="sub">${esc(u.invoice)} · ${esc(u.variant)}</span></td><td>${u.store?esc(u.store.name):'-'}</td>
-    <td><span class="pill ${u.status==='UNCLAIMED'?'warn':'ok'}">${u.status}</span></td>
-    <td style="white-space:nowrap"><button class="btn s" data-a="qr" data-t="${esc(u.token)}">QR</button>
-    ${u.store?`<button class="btn s" data-a="reset" data-t="${esc(u.token)}">Reset PIN</button>`:''}</td></tr>`).join('')}
-  </tbody></table></div>
-  ${S.tmpPin?`<div class="demo" style="margin-top:12px">PIN sementara untuk ${esc(S.tmpPin.name)}: <b class="mono">${S.tmpPin.pin}</b> — kirim ke pemilik, tampil sekali saja.</div>`:''}
-  <div id="qrBox" style="margin-top:14px"></div></div></div>`;
+      <button class="btn p" style="white-space:nowrap">Buat token</button>
+    </form>
+  </div>
+  <div class="card">
+    <div class="row" style="margin-bottom:6px">
+      <h2>Daftar stand</h2>
+      <div class="row">
+        <button class="btn s" data-a="exportAdminCsv">Ekspor CSV</button>
+        <button class="btn s" data-a="exportDb">Backup JSON</button>
+        <button class="btn s" data-a="importDb">Pulihkan JSON</button>
+        <input type="file" id="dbIn" accept="application/json" hidden>
+      </div>
+    </div>
+    <div class="admin-tools">
+      <input id="adminQ" type="search" placeholder="Cari token, email, invoice, atau nama usaha…" value="${esc(S.aq || '')}">
+      <div class="ftabs">
+        ${tab('ALL', 'Semua', total)}
+        ${tab('ACTIVE', 'Aktif', active)}
+        ${tab('UNCLAIMED', 'Belum aktif', unclaimed)}
+        ${tab('PAUSED', 'Dijeda', paused)}
+      </div>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>Token</th><th>Pembeli</th><th>Usaha</th><th>Status</th><th>Aksi</th></tr></thead>
+      <tbody>
+      ${filtered.length ? filtered.map(u => {
+        const pillCls = u.status === 'ACTIVE' ? 'ok' : u.status === 'UNCLAIMED' ? 'warn' : '';
+        return `<tr>
+          <td class="mono" style="white-space:nowrap"><b>${esc(u.token)}</b></td>
+          <td>${esc(u.email)}<br><span class="sub">${esc(u.invoice)} · ${esc(u.variant)}</span></td>
+          <td>${u.store ? esc(u.store.name) : '<span class="sub">-</span>'}</td>
+          <td><span class="pill ${pillCls}">${esc(u.status)}</span></td>
+          <td><div class="act-btns">
+            <button class="btn s" data-a="qr" data-t="${esc(u.token)}">QR</button>
+            <button class="btn s" data-a="copyMsg" data-t="${esc(u.token)}" title="Salin pesan aktivasi untuk dikirim ke pembeli">Salin Info</button>
+            ${u.store ? `<button class="btn s" data-a="adminToggle" data-t="${esc(u.token)}">${u.status === 'ACTIVE' ? 'Jeda' : 'Aktifkan'}</button>` : ''}
+            ${u.store ? `<button class="btn s" data-a="reset" data-t="${esc(u.token)}">Reset PIN</button>` : ''}
+            <button class="btn s danger" data-a="delUnit" data-t="${esc(u.token)}">Hapus</button>
+          </div></td>
+        </tr>`;
+      }).join('') : `<tr><td colspan="5" class="sub" style="text-align:center;padding:24px">Tidak ada stand yang cocok dengan filter pencarian.</td></tr>`}
+      </tbody>
+    </table></div>
+    ${S.tmpPin ? `<div class="demo" style="margin-top:12px">PIN sementara untuk <b>${esc(S.tmpPin.name)}</b>: <b class="mono">${esc(S.tmpPin.pin)}</b> — segera kirim ke pemilik (tampil satu kali).</div>` : ''}
+    <div id="qrBox"></div>
+  </div>
+</div>`;
 };
 
 /* ===== Lapisan 5: router & aksi ===== */
@@ -491,17 +553,14 @@ async function render() {
   if (r !== render.last) window.scrollTo(0, 0);
   render.last = r;
   const ex = $('#exp'); if (ex) grow(ex);
-  if (r === 'activate' && S.prefillToken) {
-    const a1 = $('#a1');
-    if (a1) { a1.value = S.prefillToken; drawQr(S.prefillToken); vf('a1'); }
-    S.prefillToken = '';
-  }
+  if (r === 'activate' && S.prefillToken) { const a1 = $('#a1'); if (a1) { a1.value = S.prefillToken; drawQr(S.prefillToken); vf('a1'); } S.prefillToken = ''; }
 }
 const go = r => { if (location.hash === '#'+r) render(); else location.hash = r; };
 window.addEventListener('hashchange', render);
 
 const A = {
   go: el => go(el.dataset.r),
+  goActivate: el => { S.prefillToken = el.dataset.t || ''; go('activate'); },
   logout: () => { setSession(null); go('home'); },
   star: el => {
     clearTimeout(S.rt);
@@ -567,7 +626,55 @@ const A = {
   importDb: () => $('#dbIn').click(),
   scanme: () => { S.token = S.session.token; resetScan(); go('scan'); },
   done: async el => { const e = db.events.find(x => x.ts === +el.dataset.ts && x.type==='private'); if (e) { e.handled = true; save(); if (S.session?.auth) await api('mark_handled', { token: S.session.token, auth: S.session.auth, ts: e.ts }); render(); } },
-  qr: el => { const t = el.dataset.t, url = scanUrl(t); $('#qrBox').innerHTML = `<div class="sub">Isi QR/NFC stand ${esc(t)}:<br><span class="mono">${esc(url)}</span></div><div id="qrc" style="margin:10px 0"></div><div class="row" style="justify-content:flex-start"><button class="btn s p" data-a="png" data-t="${esc(t)}">Pratinjau file cetak 1200px</button><button class="btn s" data-a="sim" data-t="${esc(t)}">Buka layar scan</button></div>`; new QRCode($('#qrc'), { text: url, width: 140, height: 140 }); },
+  qr: el => {
+    const t = el.dataset.t, url = scanUrl(t);
+    $('#qrBox').innerHTML = `<div class="qr-panel">
+      <div id="qrc"></div>
+      <div class="stack" style="flex:1;min-width:220px">
+        <div><div class="sub">URL QR / NFC Stand <b>${esc(t)}</b></div><div class="mono" style="word-break:break-all;margin-top:4px">${esc(url)}</div></div>
+        <div class="act-btns">
+          <button class="btn s p" data-a="png" data-t="${esc(t)}">Cetak Stand 1200px</button>
+          <button class="btn s" data-a="copyUrl" data-u="${esc(url)}">Salin URL</button>
+          <button class="btn s" data-a="sim" data-t="${esc(t)}">Buka Layar Scan</button>
+        </div>
+      </div>
+    </div>`;
+    new QRCode($('#qrc'), { text: url, width: 132, height: 132, correctLevel: QRCode.CorrectLevel.M });
+  },
+  copyUrl: async el => { const ok = await copyText(el.dataset.u); toast(ok ? 'URL stand berhasil disalin.' : 'Gagal menyalin URL.'); },
+  copyMsg: async el => {
+    const u = unit(el.dataset.t); if (!u) return;
+    const msg = `Halo, terima kasih sudah memesan ${u.variant} ReviewBoost Pro!\n\nKode Stand: ${u.token}\nEmail Pembelian: ${u.email}\nLink Aktivasi: ${scanUrl(u.token)}\n\nSilakan scan QR atau buka link di atas untuk mengaktifkan stand Anda (< 5 menit).`;
+    const ok = await copyText(msg);
+    toast(ok ? 'Template pesan aktivasi disalin!' : 'Gagal menyalin pesan.');
+  },
+  afilt: el => { S.af = el.dataset.f; render(); },
+  adminToggle: async el => {
+    const u = unit(el.dataset.t); if (!u || !u.store) return;
+    const st = u.status === 'ACTIVE' ? 'PAUSED' : 'ACTIVE';
+    u.status = st; save();
+    if (S.session?.auth) await api('admin_toggle_status', { auth: S.session.auth, token: u.token, status: st });
+    toast('Status stand diubah ke ' + st + '.'); render();
+  },
+  delUnit: async el => {
+    const t = el.dataset.t;
+    if (!confirm('Hapus stand ' + t + ' beserta seluruh datanya? Tindakan ini tidak bisa dibatalkan.')) return;
+    db.units = db.units.filter(x => x.token !== t);
+    db.events = db.events.filter(x => x.token !== t);
+    save();
+    if (S.session?.auth) await api('admin_delete_unit', { auth: S.session.auth, token: t });
+    toast('Stand ' + t + ' dihapus.'); render();
+  },
+  exportAdminCsv: () => {
+    const rows = [['Token','Email','Invoice','Varian','Usaha','Status','URL Scan']].concat(
+      db.units.map(u => [u.token, u.email, u.invoice, u.variant, u.store ? u.store.name : '', u.status, scanUrl(u.token)])
+    );
+    const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'reviewboost-daftar-stand-' + new Date().toISOString().slice(0, 10) + '.csv';
+    a.click();
+  },
   sim: el => { S.token = el.dataset.t; resetScan(); go('scan'); },
   png: el => makePng(el.dataset.t),
   unlock: () => { try { localStorage.removeItem('lk' + S.token); } catch {} resetScan(); render(); },
@@ -635,6 +742,7 @@ document.addEventListener('input', e => {
   if (e.target.classList.contains('pinb')) pinInput(e.target);
   if (id === 'a3') setMeta();
   if (id === 'a1') drawQr(e.target.value);
+  if (id === 'adminQ') { S.aq = e.target.value; const pos = e.target.selectionStart; render().then(() => { const q = $('#adminQ'); if (q) { q.focus(); try { q.setSelectionRange(pos, pos); } catch {} } }); }
 });
 document.addEventListener('focusout', e => { if (e.target.id === 'cname') { S.cname = e.target.value.trim() || 'Pelanggan'; e.target.value = S.cname; e.target.hidden = true; const t = $('#nmT'); t.textContent = S.cname; t.style.display = 'block'; } });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'cname') e.target.blur();
