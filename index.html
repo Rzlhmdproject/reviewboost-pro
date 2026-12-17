@@ -192,6 +192,13 @@ const okMaps = u => {
   const v = normalizeMapsUrl(u);
   try { const x = new URL(v), h = x.hostname; return x.protocol === 'https:' && (h === 'g.page' || h === 'maps.app.goo.gl' || h === 'search.google.com' || (/(^|\.)google\.[a-z.]+$/.test(h) && x.pathname.startsWith('/maps'))); } catch { return false; }
 };
+async function resolveMapsAuto(raw) {
+  const norm = normalizeMapsUrl(raw);
+  if (isDirectReviewUrl(norm)) return norm;
+  const r = await api('resolve_maps', { url: norm });
+  if (r && r.url && okMaps(r.url)) return r.url;
+  return norm;
+}
 
 /* ===== Lapisan 2: data (API /api/db + Supabase, fallback otomatis ke localStorage saat pratinjau lokal) ===== */
 let db, REMOTE = true, remoteCache = {};
@@ -369,7 +376,7 @@ function vf(id) {
     mark(2, true, u ? 'Cocok dengan email pembelian.' : 'Format email valid.');
   }
   if (id === 'a3') v.length >= 3 ? mark(3, true, 'Nama usaha valid.') : mark(3, v ? false : null, v ? 'Minimal 3 karakter.' : 'Tampil di halaman ulasan pelanggan.');
-  if (id === 'a4') okMaps(v) ? mark(4, true, 'Link Google Maps valid. Coba dengan tombol Uji.') : mark(4, v.length > 5 ? false : null, v.length > 5 ? 'Gunakan link resmi Google Maps.' : 'Disarankan pakai link Minta Ulasan (g.page/r/.../review atau search.google.com/local/writereview?placeid=...) agar langsung membuka kotak ulasan.');
+  if (id === 'a4') okMaps(v) ? mark(4, true, 'Link Google Maps valid. Coba dengan tombol Uji.') : mark(4, v.length > 5 ? false : null, v.length > 5 ? 'Gunakan link resmi Google Maps.' : 'Cukup tempel link share Google Maps biasa — sistem akan otomatis mengarahkannya ke halaman ulasan.');
 }
 const pins = () => [...document.querySelectorAll('.pinb')];
 const pinVal = () => pins().map(b => b.value).join('');
@@ -443,7 +450,7 @@ V.activate = () => `<div class="hero"><div class="card narrow" style="max-width:
     <label for="a3">Nama usaha</label><input id="a3" required minlength="3" maxlength="60"><div class="hlp" id="h3">Tampil di halaman ulasan pelanggan.</div>
     <label for="c1">Kategori usaha</label><select id="c1">${Object.keys(CATS).map(c => `<option>${esc(c)}</option>`).join('')}</select>
     <label for="k1">Kata kunci lokal <span class="sub">(opsional, untuk SEO)</span></label><input id="k1" maxlength="60" placeholder="contoh: kopi Bandung"><div class="hlp">Dipakai AI saat menyusun teks ulasan.</div>
-    <label for="a4">Link ulasan Google Maps</label><div class="row" style="flex-wrap:nowrap"><input id="a4" type="url" required placeholder="https://g.page/r/..."><button type="button" class="btn s" style="white-space:nowrap;flex:none" data-a="testmaps">Uji ↗</button></div><div class="hlp" id="h4">Disarankan pakai link Minta Ulasan (g.page/r/.../review atau search.google.com/local/writereview?placeid=...) agar langsung membuka kotak ulasan.</div>
+    <label for="a4">Link ulasan Google Maps</label><div class="row" style="flex-wrap:nowrap"><input id="a4" type="url" required placeholder="https://g.page/r/..."><button type="button" class="btn s" style="white-space:nowrap;flex:none" data-a="testmaps">Uji ↗</button></div><div class="hlp" id="h4">Cukup tempel link share Google Maps biasa — sistem akan otomatis mengarahkannya ke halaman ulasan.</div>
     <label for="p0">Buat PIN 4 angka <button type="button" class="btn s" style="float:right;min-height:0;padding:2px 10px" data-a="pinshow">Tampilkan</button></label>
     <div class="pins">${[0,1,2,3].map(i => `<input id="p${i}" class="pinb" type="password" inputmode="numeric" maxlength="1" aria-label="Digit PIN ${i+1}" autocomplete="off">`).join('')}</div>
     <div class="meter" id="pmw" hidden><i id="pm"></i></div><div class="hlp" id="hp">Dipakai bersama email untuk masuk dashboard (4 angka).</div>
@@ -495,8 +502,6 @@ V.owner = () => {
       <button class="btn s" data-a="pause">${u.status === 'ACTIVE' ? 'Jeda Stand' : 'Aktifkan'}</button>
     </div>
   </div>
-
-  ${!directOk ? `<div class="warn-box" style="margin-top:0"><b>Perhatian Link Google Review:</b> Saat ini link Anda masih berupa tautan peta biasa (<span class="mono">${esc(u.store.maps)}</span>) sehingga saat pelanggan klik <b>Buka Google Review</b> tidak langsung membuka kotak bintang ulasan. Buka tab <b>Pengaturan</b> untuk menggantinya dengan link <b>Minta Ulasan</b> resmi (<span class="mono">g.page/r/.../review</span> atau <span class="mono">writereview?placeid=...</span>).</div>` : ''}
 
   <div class="grid g4">
     <div class="card"><div class="sub">Total Scan</div><div class="num">${s.scans}</div><div class="sub">Kunjungan QR / NFC</div></div>
@@ -582,7 +587,7 @@ V.owner = () => {
             <input id="m1" type="text" required placeholder="https://g.page/r/.../review atau ChIJ..." value="${esc(u.store.maps)}">
             <button type="button" class="btn s" style="white-space:nowrap;flex:none" data-a="testOwnerMaps">Uji ↗</button>
           </div>
-          ${directOk ? '<div class="ok-box">✓ Link sudah mengarah langsung ke kotak tulis ulasan Google.</div>' : '<div class="warn-box"><b>Saran:</b> Agar langsung membuka kotak bintang ulasan, gunakan link <b>Minta Ulasan</b> dari Google Business Profile (<code>g.page/r/.../review</code>) atau tempelkan <b>Place ID</b> (diawali <code>ChIJ...</code>) — sistem otomatis mengubahnya ke link tulis ulasan langsung.</div>'}
+          <div class="hlp" style="margin-top:4px">${directOk ? '✓ Link sudah terkonversi otomatis ke halaman ulasan Google.' : 'Cukup tempel link share Google Maps biasa (mis. <code>maps.app.goo.gl/...</code>), sistem akan otomatis mengonversinya saat disimpan.'}</div>
         </div>
         <div><label for="m2" style="margin:0 0 5px">Kategori usaha</label><select id="m2">${Object.keys(CATS).map(c => `<option ${c === (u.store.category || 'Retail & Jasa Lainnya') ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
         <div><label for="m3" style="margin:0 0 5px">Kata kunci SEO lokal</label><input id="m3" maxlength="60" placeholder="contoh: kopi Bandung" value="${esc(u.store.kw || '')}"></div>
@@ -894,7 +899,8 @@ const F = {
     if (!okMaps(maps)) return er('Gunakan link resmi Google Maps (g.page, maps.app.goo.gl, atau google.com/maps).');
     if (!/^\d{4}$/.test(pin) || /^(\d)\1{3}$|^1234$|^4321$/.test(pin)) return er('PIN harus 4 angka dan tidak mudah ditebak.');
     if ($('#a3').value.trim().length < 3) return er('Nama usaha minimal 3 karakter.');
-    const salt = rnd(8), store = { name: $('#a3').value.trim(), category: $('#c1').value, kw: $('#k1').value.trim(), maps, ownerEmail: email, salt, hash: await sha(salt + pin) };
+    const resolvedMaps = await resolveMapsAuto(maps);
+    const salt = rnd(8), store = { name: $('#a3').value.trim(), category: $('#c1').value, kw: $('#k1').value.trim(), maps: resolvedMaps, ownerEmail: email, salt, hash: await sha(salt + pin) };
     const r = await api('activate', { token, email, store });
     if (r) {
       if (r._err) return er(r._err);
@@ -905,7 +911,7 @@ const F = {
     if (u.email.toLowerCase() !== email) return er('Email tidak sama dengan email pembelian.');
     u.store = store; u.status = 'ACTIVE'; save(); setSession({ role: 'owner', token: u.token }); toast('Stand aktif. Selamat datang!'); go('owner');
   },
-  async maps() { const nm = $('#m0').value.trim(), v = normalizeMapsUrl($('#m1').value); if (nm.length < 3) return $('#e').textContent = 'Nama usaha minimal 3 karakter.'; if (!okMaps(v)) return $('#e').textContent = 'Link Google Maps atau Place ID tidak valid.'; const st = unit(S.session.token).store; st.name = nm; st.maps = v; st.category = $('#m2').value; st.kw = $('#m3').value.trim(); save(); if (S.session.auth) await api('owner_update', { token: S.session.token, auth: S.session.auth, store: st }); toast('Pengaturan disimpan.'); render(); },
+  async maps() { const nm = $('#m0').value.trim(), rawV = normalizeMapsUrl($('#m1').value); if (nm.length < 3) return $('#e').textContent = 'Nama usaha minimal 3 karakter.'; if (!okMaps(rawV)) return $('#e').textContent = 'Link Google Maps atau Place ID tidak valid.'; const v = await resolveMapsAuto(rawV); const st = unit(S.session.token).store; st.name = nm; st.maps = v; st.category = $('#m2').value; st.kw = $('#m3').value.trim(); save(); if (S.session.auth) await api('owner_update', { token: S.session.token, auth: S.session.auth, store: st }); toast('Pengaturan disimpan.'); render(); },
   async chpin() {
     const u = unit(S.session.token), p1 = $('#cp1').value.trim(), p2 = $('#cp2').value.trim(), ep = m => $('#ep').textContent = m;
     if (await sha(u.store.salt + p1) !== u.store.hash) return ep('PIN lama tidak cocok.');
